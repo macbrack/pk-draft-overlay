@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { address, after, artUrl, DEMO_ART, demoArt, health, looks, readOptions, seeThrough, slots, status } from "../assets/core.js";
+import { address, after, artUrl, DEMO_ART, demoArt, health, looks, readOptions, seeThrough, slots, status, visible } from "../assets/core.js";
 
 test("the key and the bot's address come only from the part after #", () => {
   const o = readOptions("?k=leak&a=https://evil.example", "#k=secret&a=https%3A%2F%2Fbot.example%2Fdraft-sync%2F");
@@ -98,4 +98,24 @@ test("demo pictures come only from PokeAPI's sprite repository, by path", () => 
   for (const bad of ["https://evil.example/x.png", "//evil.example/x.png", "../x.png", "pokemon/../../x.png", "pokemon/1.svg", null, 7]) {
     assert.equal(demoArt(bad), "", String(bad));
   }
+});
+
+test("a bot that sends no show draws every part on a panel, as before", () => {
+  const all = visible(undefined);
+  assert.deepEqual(all, {
+    titles: true, clear: false,
+    party: { ace: true, level: true, hp: true, status: true, item: true, species: false },
+    badges: { count: true, unwon: true }, drafted: { count: true, marks: true, uncaught: true },
+  });
+  assert.deepEqual(visible({ party: "junk", badges: null }), all);
+});
+
+test("the trainer's overlay options hide exactly the parts they name", () => {
+  const v = visible({ titles: false, panel: "clear", party: { ace: false, item: false, names: "species" },
+                      badges: { unwon: false }, drafted: { marks: false } });
+  assert.equal(v.titles, false);
+  assert.equal(v.clear, true);
+  assert.deepEqual(v.party, { ace: false, level: true, hp: true, status: true, item: false, species: true });
+  assert.deepEqual(v.badges, { count: true, unwon: false });
+  assert.deepEqual(v.drafted, { count: true, marks: false, uncaught: true });
 });

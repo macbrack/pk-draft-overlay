@@ -20,8 +20,10 @@ HP and status need connector 1.30 or later; with an older one the party shows wi
 | `badges.html` | Every badge of the game, the ones you've won in colour. |
 | `drafted.html` | The families you drafted, in your `/boxstyle` sort, marked once your game holds one. |
 
-They're drawn in your `/boxstyle` looks (Colors, your own colours, wallpaper, card frame, name style, knockouts and
-shinies) unless the link names a theme of the overlay's own.
+What they show and their look are set in the bot with **Overlay options** under `/streamoverlay`: the look (your
+`/boxstyle` looks by default, the draft's colours, or the overlay's own), a panel or see-through, and a show or hide
+for each part (ace, shinies, knockouts, levels, HP, status, items, counts...). The bot sends them in the feed's `show`,
+so a change reaches links already in OBS. A `theme` in the link wins over the look.
 
 Options go after a `?` before the link's `#`: `party.html?theme=light&layout=row#k=...`. `theme` (`dark`, `light`,
 `bare`), `layout=row`, `slot`, `from`/`to`, `cols`, `scale`, `hide`. The guide page lists them all. Try any widget
