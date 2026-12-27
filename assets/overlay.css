@@ -547,6 +547,10 @@ span.badge-art.none {
   font-variant-numeric: tabular-nums;
 }
 
+.timer[hidden] {
+  display: none;
+}
+
 .timer b {
   font-size: 18px;
   font-weight: 700;
@@ -746,6 +750,8 @@ span.badge-art.none {
 }
 
 /* What a streamer can leave out (hide=...). */
+.hide-title .draft.row .where,
+.hide-count .draft.row .where span,
 .hide-timer .timer,
 .hide-next .next,
 .hide-latest .latest,

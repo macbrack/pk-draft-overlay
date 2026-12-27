@@ -211,6 +211,7 @@ const STOPPED = {
   hours: "Waiting for active hours",
   ready: "Waiting for everyone to be ready",
   first: "First turn, not timed",
+  window: "Outside active hours",
   waiting: "Waiting",
 };
 

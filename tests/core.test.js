@@ -142,6 +142,7 @@ test("a running timer counts down by the bot's time; a stopped one says why", ()
   assert.equal(clock({ kind: "speed", due: 1000, stopped: "" }, 980).note, "Auto pick");
   assert.deepEqual(clock({ kind: "pool", due: null, left: 300, stopped: "paused" }, 0), { text: "5:00", note: "Paused", low: false, running: false });
   assert.equal(clock({ kind: "pool", due: null, left: 300, stopped: "idle" }, 0), null);
+  assert.equal(clock({ kind: "pool", due: null, left: 60, stopped: "window" }, 0).note, "Outside active hours");
   assert.equal(clock({ kind: "pool", due: null, left: 300, stopped: "something new" }, 0), null);
   assert.equal(clock(null, 0), null);
 });
