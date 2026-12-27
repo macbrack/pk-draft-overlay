@@ -1,7 +1,7 @@
 // A made-up feed for `#demo`, so a streamer can place and style a widget before their draft starts. Its pictures are
 // linked from PokeAPI's public sprite repository (core.js `demoArt`), never copied here; a real link's come from the bot.
 const mon = (name, dex, level, kos, item, hp, most, status = "", shiny = false) => ({
-  name, species: name, level, shiny, kos, item, hp, most, status, types: [],
+  name, species: name, level, shiny, kos, item, hp, most, status, types: [], ace: name === "Garchomp",
   art: `pokemon/${shiny ? "shiny/" : ""}${dex}.png`, item_art: null,
 });
 

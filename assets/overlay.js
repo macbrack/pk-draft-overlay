@@ -1,6 +1,9 @@
 // The overlay page: asks the bot for the trainer's feed and draws one widget (the page's `data-widget`). Everything
 // the feed says is set as text, never as markup: trainer names and nicknames are typed by players.
-import { NOTES, after, ago, artUrl, clock, demoArt, feedUrl, heading, health, latest, looks, moves, pickCount, readOptions, slots, status } from "./core.js";
+import {
+  DRAFT_PARTS, NOTES, after, ago, artUrl, clock, demoArt, feedUrl, heading, health, latest, looks, moves, pickCount,
+  readOptions, slots, status, visible,
+} from "./core.js";
 import { DEMO, DEMO_BETWEEN } from "./demo.js";
 
 const options = readOptions(location.search, location.hash);
@@ -71,15 +74,21 @@ const head = (title, aside) => h("div", { class: "head" }, h("b", {}, title), as
 // The trainer's /boxstyle looks (the feed's `style`), unless the link names a theme of the overlay's own: their
 // colours, wallpaper, frame and name style. Knockouts follow their choice in every theme.
 let look = null;
+let parts = visible(null);
 const SET = ["--bg", "--tile", "--well", "--ink", "--soft", "--title", "--count", "--line", "--wallpaper"];
 function dress(feed) {
-  look = options.theme === "bot" ? looks(feed.style, options.address) : null;
+  parts = visible(feed.show);
+  // the draft widget's parts the trainer hid in the bot, besides any the link hides
+  for (const part of DRAFT_PARTS) page.classList.toggle(`hide-${part}`, options.hide.has(part) || !parts.draft[part]);
+  // See-through (the trainer's Background option) is the bare theme: white text on the stream, no panel.
+  const clear = options.theme === "bot" && parts.clear;
+  look = options.theme === "bot" && !clear ? looks(feed.style, options.address) : null;
   for (const name of SET) page.style.removeProperty(name);
   if (look) {
     for (const [name, value] of Object.entries(look.vars)) page.style.setProperty(name, value);
     if (look.wallpaper) page.style.setProperty("--wallpaper", `url("${look.wallpaper}")`);
   }
-  page.dataset.theme = options.theme === "bot" ? (look && !look.dark ? "light" : "dark") : options.theme;
+  page.dataset.theme = clear ? "bare" : options.theme === "bot" ? (look && !look.dark ? "light" : "dark") : options.theme;
   page.dataset.look = look ? "bot" : "";
   page.classList.toggle("frame-prism", look?.frame === "prism");
   page.classList.toggle("no-kos", feed.style?.knockouts === false);
@@ -105,27 +114,30 @@ function note(name, detail) {
 }
 
 function mon(m) {
-  const hp = health(m.hp, m.most);
-  const st = status(m.status);
+  const show = parts.party;
+  const life = health(m.hp, m.most); // a fainted Pokemon greys whether or not its HP bar shows
+  const hp = show.hp ? life : null;
+  const st = show.status ? status(m.status) : null;
   return h(
     "div",
-    { class: `mon${hp && hp.zone === "out" ? " fainted" : ""}` },
+    { class: `mon${life && life.zone === "out" ? " fainted" : ""}` },
     picture(m.art, "sprite", m.species),
     h(
       "div",
       { class: "name" },
-      h("span", {}, m.name || m.species || ""),
+      h("span", {}, (show.species ? m.species : m.name) || m.species || m.name || ""),
       m.shiny ? star() : null,
-      Number.isInteger(m.level) ? h("em", { class: "level" }, `Lv ${m.level}`) : null,
+      show.ace && m.ace ? h("span", { class: "ace" }, "ACE") : null,
+      show.level && Number.isInteger(m.level) ? h("em", { class: "level" }, `Lv ${m.level}`) : null,
     ),
     hp
       ? h("div", { class: "hp" }, h("div", { class: `bar ${hp.zone}`, style: { width: `${(hp.share * 100).toFixed(1)}%` } }))
-      : h("div", { class: "hp none" }),
+      : h("div", { class: show.hp ? "hp none" : "hp off" }),
     h(
       "div",
       { class: "meta" },
       st ? h("span", { class: `pill ${st.kind}` }, st.tag) : null,
-      m.item ? h("span", { class: "item" }, m.item) : null,
+      show.item && m.item ? h("span", { class: "item" }, m.item) : null,
       Number.isInteger(m.kos) && m.kos > 0 ? h("span", { class: "kos" }, `${m.kos} KO${m.kos === 1 ? "" : "s"}`) : null,
     ),
   );
@@ -139,7 +151,7 @@ function party(feed) {
   const shown = slots(feed.party, options);
   const one = options.from === options.to;
   return panel(
-    one ? null : head("Party", trainer(feed)),
+    one || !parts.titles ? null : head("Party", trainer(feed)),
     h("div", { class: `party ${options.layout}` }, shown.map(({ mon: m }) => mon(m))),
   );
 }
@@ -151,28 +163,33 @@ function badges(feed) {
   }
   const won = new Set(Array.isArray(b.won) ? b.won : []);
   const art = Array.isArray(b.art) ? b.art : [];
-  const cols = options.cols || Math.min(b.total, b.total > 9 ? Math.ceil(b.total / 2) : b.total);
+  const show = parts.badges;
+  const each = Array.from({ length: b.total }, (_, i) => i).filter((i) => show.unwon || won.has(i));
+  const count = Math.max(each.length, 1);
+  const cols = options.cols || Math.min(count, count > 9 ? Math.ceil(count / 2) : count);
   return panel(
-    head("Badges", `${won.size} / ${b.total}`),
+    parts.titles ? head("Badges", show.count ? `${won.size} / ${b.total}` : null) : null,
     h(
       "div",
       { class: "badges", style: { gridTemplateColumns: `repeat(${cols}, var(--badge))` } },
-      Array.from({ length: b.total }, (_, i) => h("div", { class: `badge${won.has(i) ? "" : " no"}` }, picture(art[i], "badge-art", `Badge ${i + 1}`, () => h("span", { class: "badge-art none" }, i + 1)))),
+      each.map((i) => h("div", { class: `badge${won.has(i) ? "" : " no"}` }, picture(art[i], "badge-art", `Badge ${i + 1}`, () => h("span", { class: "badge-art none" }, i + 1)))),
     ),
   );
 }
 
 function drafted(feed) {
-  const list = Array.isArray(feed.drafted) ? feed.drafted : [];
-  const caught = list.filter((f) => f.caught).length;
+  const all = Array.isArray(feed.drafted) ? feed.drafted : [];
+  const show = parts.drafted;
+  const list = show.uncaught ? all : all.filter((f) => f.caught);
+  const caught = all.filter((f) => f.caught).length;
   const grid = { class: "drafted" };
   if (options.cols) grid.style = { gridTemplateColumns: `repeat(${options.cols}, var(--fam))` };
   return panel(
-    head("Drafted", `${caught} of ${list.length} caught`),
+    parts.titles ? head("Drafted", show.count ? `${caught} of ${all.length} caught` : null) : null,
     h(
       "div",
       grid,
-      list.map((f) => h("div", { class: `fam${f.caught ? "" : " not"}`, title: f.name || "" }, picture(f.art, "fam-art", f.name), f.caught ? check() : null)),
+      list.map((f) => h("div", { class: `fam${f.caught ? "" : " not"}`, title: f.name || "" }, picture(f.art, "fam-art", f.name), f.caught && show.marks ? check() : null)),
     ),
   );
 }

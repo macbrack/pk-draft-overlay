@@ -21,8 +21,10 @@ HP and status need connector 1.30 or later; with an older one the party shows wi
 | `drafted.html` | The families you drafted, in your `/boxstyle` sort, marked once your game holds one. |
 | `draft.html` | The draft live, so you needn't share your Discord: whose turn it is with their timer, who's next, the latest pick and a log of the newest picks, passes, wildcards and trades. |
 
-They're drawn in your `/boxstyle` looks (Colors, your own colours, wallpaper, card frame, name style, knockouts and
-shinies) unless the link names a theme of the overlay's own.
+What they show and their look are set in the bot with **Overlay options** under `/streamoverlay`: the look (your
+`/boxstyle` looks by default, the draft's colours, or the overlay's own), a panel or see-through, and a show or hide
+for each part (ace, shinies, knockouts, levels, HP, status, items, counts...). The bot sends them in the feed's `show`,
+so a change reaches links already in OBS. A `theme` in the link wins over the look.
 
 Options go after a `?` before the link's `#`: `party.html?theme=light&layout=row#k=...`. `theme` (`dark`, `light`,
 `bare`), `layout=row`, `slot`, `from`/`to`, `cols`, `scale`, `hide`, `log`. The guide page lists them all. Try any widget

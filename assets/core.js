@@ -61,6 +61,28 @@ export function address(value) {
 const HEX = /^#[0-9a-f]{6}$/i;
 const FRAMES = ["prism"];
 
+// The draft widget's parts a trainer can hide in the bot, named as the link's `hide=` names them.
+export const DRAFT_PARTS = ["timer", "next", "latest", "log", "sprites", "times", "numbers", "mine"];
+
+// What a widget shows (the feed's `show`, the trainer's overlay options in the bot, poke-drafter overlay-feed.md):
+// every part shown, on a panel, where a bot sends none or leaves one out, so an older bot draws as it always did.
+export function visible(show) {
+  const s = show && typeof show === "object" ? show : {};
+  const part = (group, names) => {
+    const given = s[group] && typeof s[group] === "object" ? s[group] : {};
+    return Object.fromEntries(names.map((n) => [n, given[n] !== false]));
+  };
+  const party = s.party && typeof s.party === "object" ? s.party : {};
+  return {
+    titles: s.titles !== false,
+    clear: s.panel === "clear",
+    party: { ...part("party", ["ace", "level", "hp", "status", "item"]), species: party.names === "species" },
+    badges: part("badges", ["count", "unwon"]),
+    drafted: part("drafted", ["count", "marks", "uncaught"]),
+    draft: part("draft", DRAFT_PARTS),
+  };
+}
+
 // A colour as CSS with some of the stream showing through, so a panel sits on the game like the overlay's own themes.
 export function seeThrough(hex, alpha) {
   if (!HEX.test(hex)) return "";
