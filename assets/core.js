@@ -8,7 +8,7 @@ const THEMES = ["bot", "dark", "light", "bare"]; // bot: the trainer's own /boxs
 const LAYOUTS = ["column", "row"];
 const HIDEABLE = ["title", "hp", "item", "kos", "level", "status", "uncaught", "count",
   // the draft widget's parts
-  "timer", "next", "latest", "log", "sprites", "times", "numbers", "mine"];
+  "timer", "next", "latest", "log", "sprites", "times", "numbers", "mine", "families", "taken", "names"];
 
 // Options come from the link's `?` part (what a streamer edits) and its `#` part (where the bot puts the key and
 // address); either may hold them, the `?` part winning. The key and address are only ever read from the `#` part,
@@ -42,6 +42,7 @@ export function readOptions(search, hash) {
     to: slot ?? whole(get("to"), 1, 6) ?? 6,
     cols: whole(get("cols"), 1, 30),
     log: whole(get("log"), 0, LOG_MOST),
+    rows: whole(get("rows"), 1, 12),
     scale: Number.isFinite(scale) && scale >= 0.5 && scale <= 4 ? scale : 1,
     hide,
   };
@@ -63,7 +64,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const FRAMES = ["prism"];
 
 // The draft widget's parts a trainer can hide in the bot, named as the link's `hide=` names them.
-export const DRAFT_PARTS = ["timer", "next", "latest", "log", "sprites", "times", "numbers", "mine"];
+export const DRAFT_PARTS = ["timer", "next", "latest", "log", "sprites", "times", "numbers", "mine", "families", "taken", "names"];
 
 // What a widget shows (the feed's `show`, the trainer's overlay options in the bot, poke-drafter overlay-feed.md):
 // every part shown, on a panel, where a bot sends none or leaves one out, so an older bot draws as it always did.
@@ -85,22 +86,25 @@ export function visible(show) {
   };
 }
 
-// The draft widget's layout and log length the trainer chose in the bot (overlay-feed.md, `show.draft`); null where
-// they didn't, or the bot doesn't say.
+// The draft widget's layout, log length and rows of families the trainer chose in the bot (overlay-feed.md,
+// `show.draft`); null where they didn't, or the bot doesn't say.
 function draftShape(given) {
   const d = given && typeof given === "object" ? given : {};
   return {
     layout: LAYOUTS.includes(d.layout) ? d.layout : null,
     length: Number.isInteger(d.length) && d.length >= 0 && d.length <= LOG_MOST ? d.length : null,
+    rows: Number.isInteger(d.rows) && d.rows >= 1 && d.rows <= 12 ? d.rows : null,
   };
 }
 
-// The draft widget's layout and log length: the link's when it gives them, else the trainer's from the bot.
+// The draft widget's layout, log length and rows of families: the link's when it gives them, else the trainer's
+// from the bot.
 export function draftOptions(options, draft) {
   return {
     ...options,
     layout: options.layoutGiven ? options.layout : draft?.layout || "column",
     log: options.log ?? draft?.length ?? null,
+    rows: options.rows ?? draft?.rows ?? null,
   };
 }
 
@@ -241,6 +245,26 @@ export function latest(draft) {
   const log = Array.isArray(draft?.log) ? draft.log : [];
   return log.find((m) => m && ["pick", "wildcard", "given"].includes(m.kind) && m.family) || null;
 }
+
+// ---------- the area's families (the feed's `draft.families`, as the board shows them) ----------
+
+export const FAMILY_COLS = { column: 6, row: 12 }; // families a row unless the link sets `cols`
+export const FAMILY_ROWS = 4; // rows a page in the panel unless the link sets `rows`; the ticker has one
+export const FAMILY_TURN = 8_000; // how long each page of a big area stays on screen
+
+// The area's families a widget shows, in pages of `per`: the board's order (still up for grabs, then drafted here),
+// the drafted ones left out when `taken` is false. An empty list for a bot that sends none.
+export function familyPages(draft, taken, per) {
+  const all = Array.isArray(draft?.families) ? draft.families.filter((f) => f && typeof f === "object" && f.name) : [];
+  const shown = taken ? all : all.filter((f) => !f.by);
+  const size = Math.max(1, per);
+  const pages = [];
+  for (let i = 0; i < shown.length; i += size) pages.push(shown.slice(i, i + size));
+  return pages;
+}
+
+// The page on screen at `now` (milliseconds): each in turn, the same on every widget and after every redraw.
+export const pageAt = (count, now) => (count > 1 ? Math.floor(now / FAMILY_TURN) % count : 0);
 
 // Time as a clock shows it: 4:05 under an hour, 2h 14m from there, 3d 4h from a day.
 export function span(seconds) {

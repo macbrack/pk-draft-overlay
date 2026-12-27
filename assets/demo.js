@@ -55,9 +55,26 @@ export const DEMO_DRAFT = {
     { kind: "pick", no: 1, area: AREA, at: now - 900, trainer: "Trainer", you: true, family: fam("Larvitar", 246) },
   ],
 };
+// the area as its board shows it: what's left, then what's been drafted here, with who took it
+const LEFT = [["Riolu", 447], ["Ralts", 280], ["Shinx", 403], ["Litwick", 607], ["Honedge", 679], ["Frigibax", 996],
+  ["Goomy", 704], ["Jangmo-o", 782], ["Dreepy", 885], ["Pawniard", 624], ["Sneasel", 215], ["Magnemite", 81],
+  ["Trapinch", 328], ["Snorunt", 361], ["Tinkatink", 957], ["Charcadet", 935], ["Mareanie", 747], ["Rookidee", 821]];
+const families = (left) => [...left.map(([name, dex]) => ({ ...fam(name, dex), by: null, you: false })),
+  ...DEMO_DRAFT.log.filter((m) => m.kind === "pick").map((m) => ({ ...m.family, by: m.trainer, you: m.you }))];
+DEMO_DRAFT.families = families(LEFT);
+// a big area: more families than a page holds, so the widget turns its pages
+const MORE = [["Chikorita", 152], ["Cyndaquil", 155], ["Totodile", 158], ["Mareep", 179], ["Wooper", 194],
+  ["Murkrow", 198], ["Gligar", 207], ["Snubbull", 209], ["Teddiursa", 216], ["Slugma", 218], ["Swinub", 220],
+  ["Houndour", 228], ["Phanpy", 231], ["Treecko", 252], ["Torchic", 255], ["Mudkip", 258], ["Poochyena", 261],
+  ["Lotad", 270], ["Seedot", 273], ["Taillow", 276], ["Wingull", 278], ["Shroomish", 285], ["Slakoth", 287],
+  ["Makuhita", 296], ["Aron", 304], ["Meditite", 307], ["Electrike", 309], ["Carvanha", 318], ["Numel", 322],
+  ["Spoink", 325], ["Swablu", 333], ["Barboach", 339], ["Corphish", 341], ["Baltoy", 343], ["Lileep", 345],
+  ["Anorith", 347], ["Feebas", 349], ["Shuppet", 353], ["Duskull", 355], ["Spheal", 363], ["Clamperl", 366],
+  ["Starly", 396]];
+export const DEMO_BIG = { ...DEMO_DRAFT, picks: { made: 6, total: 48 }, families: families([...LEFT, ...MORE]) };
 export const DEMO_BETWEEN = {
   ...DEMO_DRAFT, state: "between", area: "Split 4", picks: { made: 0, total: 22 }, up: null, next: [], timer: null,
-  lined_up: { areas: ["Split 4"], opener: "Tangents", you: false },
+  lined_up: { areas: ["Split 4"], opener: "Tangents", you: false }, families: families(LEFT).filter((f) => !f.by),
 };
 DEMO.draft = DEMO_DRAFT;
 // a PC box: a few Pokemon in their slots, one of another trainer's families greyed where the trainer greys them
