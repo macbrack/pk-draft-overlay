@@ -18,7 +18,7 @@ HP and status need connector 1.30 or later; with an older one the party shows wi
 |---|---|
 | `party.html` | Your party: nickname, level, HP, status, held item, knockouts; shiny marked. Hidden while a tournament you're in keeps teams hidden. |
 | `badges.html` | Every badge of the game, the ones you've won in colour. |
-| `drafted.html` | The families you drafted, marked once your game holds one. |
+| `drafted.html` | The families you drafted, in your `/boxstyle` sort, marked once your game holds one. |
 
 They're drawn in your `/boxstyle` looks (Colors, your own colours, wallpaper, card frame, name style, knockouts and
 shinies) unless the link names a theme of the overlay's own.

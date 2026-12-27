@@ -161,7 +161,12 @@ body {
   align-items: center;
 }
 
-/* A name style: one colour, or a gradient through the letters. */
+/* The trainer's name in their colours' own ink, as their boxes draw it (Plain); a name style colours it its own way:
+   one colour, or a gradient through the letters. */
+.head .trainer {
+  color: var(--title, var(--ink));
+}
+
 .trainer.styled {
   font-weight: 700;
 }
