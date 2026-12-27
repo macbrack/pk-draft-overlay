@@ -145,6 +145,11 @@ figcaption code {
   background: rgba(0, 0, 0, 0.3);
 }
 
+iframe.box {
+  width: 340px;
+  height: 330px;
+}
+
 iframe.draft {
   width: 370px;
   height: 560px;

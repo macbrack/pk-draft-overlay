@@ -1,7 +1,7 @@
 // The overlay page: asks the bot for the trainer's feed and draws one widget (the page's `data-widget`). Everything
 // the feed says is set as text, never as markup: trainer names and nicknames are typed by players.
 import {
-  DRAFT_PARTS, NOTES, after, ago, artUrl, clock, demoArt, feedUrl, heading, health, latest, looks, moves, pickCount,
+  BOX_POLL, DRAFT_PARTS, NOTES, boxSlots, after, ago, artUrl, clock, demoArt, feedUrl, heading, health, latest, looks, moves, pickCount,
   readOptions, slots, status, visible,
 } from "./core.js";
 import { DEMO, DEMO_BETWEEN } from "./demo.js";
@@ -298,7 +298,34 @@ function draftWidget(feed) {
   );
 }
 
-const WIDGETS = { party, badges, drafted, draft: draftWidget };
+// One of the trainer's PC boxes (the feed's `box`): the one they turned to in Discord, or each in turn.
+function box(feed) {
+  if (feed.hidden) return party(feed);
+  const b = feed.box;
+  if (!b || typeof b !== "object") return note("boxes");
+  const show = parts.box;
+  const cols = options.cols || 6;
+  return panel(
+    parts.titles ? head(b.name || "Box", Number.isInteger(b.at) && Number.isInteger(b.of) ? `${b.at} / ${b.of}` : null) : null,
+    h(
+      "div",
+      { class: "box", style: { gridTemplateColumns: `repeat(${cols}, var(--fam))` } },
+      boxSlots(b, show.slots).map((m) =>
+        m
+          ? h(
+              "div",
+              { class: `cell${m.drafted === false && !show.undrafted ? " not" : ""}`, title: m.species || "" },
+              picture(m.art, "fam-art", m.species),
+              m.shiny ? star() : null,
+              show.level && Number.isInteger(m.level) ? h("em", { class: "lv" }, m.level) : null,
+            )
+          : h("div", { class: "cell empty" }),
+      ),
+    ),
+  );
+}
+
+const WIDGETS = { party, badges, drafted, draft: draftWidget, box };
 let drawn = "";
 let fed = false; // a feed is on screen: a bot that stops answering for a while leaves it there
 
@@ -342,7 +369,7 @@ async function ask() {
     fed = false;
     show(note(next.note), next.note);
   }
-  setTimeout(ask, next.wait);
+  setTimeout(ask, widget === "box" && code === 200 ? BOX_POLL : next.wait);
 }
 
 if (!WIDGETS[widget]) {

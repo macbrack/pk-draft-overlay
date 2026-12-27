@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { address, after, artUrl, DEMO_ART, demoArt, health, looks, readOptions, seeThrough, slots, status, visible } from "../assets/core.js";
+import { address, after, artUrl, DEMO_ART, boxSlots, demoArt, health, looks, readOptions, seeThrough, slots, status, visible } from "../assets/core.js";
 
 test("the key and the bot's address come only from the part after #", () => {
   const o = readOptions("?k=leak&a=https://evil.example", "#k=secret&a=https%3A%2F%2Fbot.example%2Fdraft-sync%2F");
@@ -106,6 +106,7 @@ test("a bot that sends no show draws every part on a panel, as before", () => {
     titles: true, clear: false,
     party: { ace: true, level: true, hp: true, status: true, item: true, species: false },
     badges: { count: true, unwon: true }, drafted: { count: true, marks: true, uncaught: true },
+    box: { level: true, undrafted: true, slots: true },
     draft: { timer: true, next: true, latest: true, log: true, sprites: true, times: true, numbers: true, mine: true },
   });
   assert.deepEqual(visible({ party: "junk", badges: null }), all);
@@ -179,4 +180,12 @@ test("the heading and pick count follow where the draft stands", () => {
   assert.equal(heading({ state: "done", area: null }), "Draft complete");
   assert.equal(heading({ state: "ended" }), "Draft ended");
   assert.equal(pickCount({ state: "picking", picks: null }), "");
+});
+
+test("a box's slots: every slot in order with empty ones, or only its Pokemon packed", () => {
+  const box = { size: 4, mons: [{ slot: 2, species: "B" }, { slot: 0, species: "A" }, { slot: 9, species: "far" }] };
+  assert.deepEqual(boxSlots(box, true).map((m) => m?.species ?? null), ["A", null, "B", null]);
+  assert.deepEqual(boxSlots(box, false).map((m) => m.species), ["A", "B"]);
+  assert.deepEqual(boxSlots(null, true), []);
+  assert.equal(boxSlots({ size: 999, mons: [] }, true).length, 120);
 });

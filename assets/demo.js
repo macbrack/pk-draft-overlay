@@ -60,3 +60,11 @@ export const DEMO_BETWEEN = {
   lined_up: { areas: ["Split 4"], opener: "Tangents", you: false },
 };
 DEMO.draft = DEMO_DRAFT;
+// a PC box: a few Pokemon in their slots, one of another trainer's families greyed where the trainer greys them
+const BOXED = [["Lucario", 448, 0, 41], ["Absol", 359, 1, 38], ["Mimikyu", 778, 3, 40], ["Gengar", 94, 7, 44],
+  ["Scizor", 212, 8, 39], ["Pikachu", 25, 13, 22, false], ["Dragonite", 149, 20, 47], ["Volcarona", 637, 27, 45]];
+DEMO.box = {
+  index: 2, name: "Keepers", size: 30, at: 3, of: 12,
+  mons: BOXED.map(([species, dex, slot, level, drafted = true]) =>
+    ({ slot, species, level, shiny: species === "Absol", drafted, art: `pokemon/${species === "Absol" ? "shiny/" : ""}${dex}.png` })),
+};
