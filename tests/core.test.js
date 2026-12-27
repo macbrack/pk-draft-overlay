@@ -26,7 +26,7 @@ test("options: defaults, either part, the ? part winning, bad values ignored", (
   assert.deepEqual([...bad.hide].sort(), ["hp", "item"]);
 });
 
-test("slot picks one Pokemon, from and to a run, in either order", () => {
+test("slot picks one party member, from and to a run, in either order", () => {
   const party = ["a", "b", "c", "d"];
   assert.deepEqual(slots(party, readOptions("?slot=2", "")), [{ mon: "b", place: 2 }]);
   assert.deepEqual(slots(party, readOptions("?from=4&to=3", "")).map((s) => s.mon), ["c", "d"]);

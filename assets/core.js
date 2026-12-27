@@ -1,5 +1,5 @@
 // What the overlay pages decide, kept free of the page so `node --test` checks it: reading a link's options, which
-// Pokemon a source shows, how its HP and status read, and how long to wait before asking the bot again.
+// party members a source shows, how its HP and status read, and how long to wait before asking the bot again.
 
 export const VERSION = 1;
 export const POLL = 10_000; // the bot's feed: the game syncs within about 15 s of a change (poke-drafter overlay-feed.md)
