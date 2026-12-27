@@ -1,7 +1,7 @@
 // The overlay page: asks the bot for the trainer's feed and draws one widget (the page's `data-widget`). Everything
 // the feed says is set as text, never as markup: trainer names and nicknames are typed by players.
-import { NOTES, after, artUrl, demoArt, feedUrl, health, looks, readOptions, slots, status } from "./core.js";
-import { DEMO } from "./demo.js";
+import { NOTES, after, ago, artUrl, clock, demoArt, feedUrl, heading, health, latest, looks, moves, pickCount, readOptions, slots, status } from "./core.js";
+import { DEMO, DEMO_BETWEEN } from "./demo.js";
 
 const options = readOptions(location.search, location.hash);
 const widget = document.body.dataset.widget;
@@ -177,7 +177,111 @@ function drafted(feed) {
   );
 }
 
-const WIDGETS = { party, badges, drafted };
+// The draft as its board shows everyone (the feed's `draft`): whose turn it is and their clock, who's next, the latest
+// pick and a log of the newest moves. The streamer's own moves and turns are marked in their accent.
+let skew = 0; // the bot's time less this computer's, so a timer counts down by the bot's clock
+const botNow = () => Date.now() / 1000 + skew;
+
+const tag = (text, cls = "") => h("span", { class: `tag ${cls}`.trim() }, text);
+
+function timerBox(timer) {
+  const box = h("div", { class: "timer" });
+  box.dataset.timer = JSON.stringify(timer);
+  tickTimer(box);
+  return box;
+}
+
+function tickTimer(box) {
+  const c = clock(JSON.parse(box.dataset.timer), botNow());
+  box.hidden = !c;
+  if (!c) return;
+  box.classList.toggle("low", c.low);
+  box.classList.toggle("stopped", !c.running);
+  box.replaceChildren(...[c.text ? h("b", {}, c.text) : null, c.note ? h("small", {}, c.note) : null].filter(Boolean));
+}
+// Each second: timers count down and "4m ago" moves on, without drawing the widget again.
+setInterval(() => {
+  document.querySelectorAll(".timer[data-timer]").forEach(tickTimer);
+  for (const el of document.querySelectorAll(".ago[data-at]")) el.textContent = ago(Number(el.dataset.at), botNow());
+}, 1000);
+
+const famPic = (fam, cls) => picture(fam?.art, cls, fam?.name);
+const short = (name) => String(name || "").replace(/ family$/, "");
+
+function move(m) {
+  const who = h("span", { class: `p${m.you ? " you" : ""}` }, m.trainer || "Nobody");
+  let what;
+  let pic = m.family ? famPic(m.family, "log-art") : h("span", { class: "log-art none" });
+  if (m.kind === "trade") {
+    const names = (list) => (Array.isArray(list) ? list : []).map((f) => short(f.name)).join(", ") || "nothing";
+    what = h("span", { class: "fam" }, `traded ${names(m.gave)} to ${m.other || "another trainer"} for ${names(m.got)}`);
+    pic = famPic((m.got || [])[0] || (m.gave || [])[0], "log-art");
+  } else if (m.kind === "pass") {
+    what = h("span", { class: "fam" }, "passed");
+  } else {
+    what = h("span", { class: "fam" }, m.family?.name || "");
+  }
+  const aside = m.kind === "wildcard" ? tag("WILDCARD", "wild") : m.kind === "given" ? tag("GIVEN", "given")
+    : m.kind === "trade" ? tag("TRADE", "trade") : h("span", { class: "ago", "data-at": Number.isFinite(m.at) ? m.at : null }, ago(m.at, botNow()));
+  return h("div", { class: `move ${m.kind}` }, h("span", { class: "n" }, Number.isInteger(m.no) ? m.no : ""), pic,
+    h("span", { class: "what" }, who, " ", what), aside);
+}
+
+function chip(m) {
+  const fam = m.kind === "trade" ? (m.got || [])[0] : m.family;
+  const label = m.kind === "pass" ? "passed" : m.kind === "trade" ? "trade" : short(fam?.name);
+  return h("div", { class: `chip ${m.kind}` }, fam ? famPic(fam, "chip-art") : null,
+    h("b", { class: m.you ? "you" : "" }, m.trainer || "Nobody"), " ", label,
+    m.kind === "wildcard" ? tag("WILDCARD", "wild") : null);
+}
+
+function onClock(d) {
+  return h("div", { class: `clock${d.you ? " you" : ""}` }, h("span", { class: "dot" }),
+    h("div", { class: "up" }, h("div", { class: "label" }, d.you ? "You're up" : "On the clock"), h("div", { class: "who-up" }, d.up || "")),
+    d.timer ? timerBox(d.timer) : null);
+}
+
+function standing(d) {
+  if (d.state === "picking") return null;
+  const big = (text) => h("div", { class: "big" }, text);
+  const small = (text) => h("div", { class: "small" }, text);
+  if (d.state === "between") {
+    const l = d.lined_up || {};
+    const areas = Array.isArray(l.areas) ? l.areas.filter(Boolean) : [];
+    return h("div", { class: "standing" }, small("Up next"), big(areas.join(" or ") || "The next area"),
+      l.opener ? small(areas.length > 1 ? `${l.opener} opens and chooses which goes first` : `${l.opener} opens`) : null);
+  }
+  if (d.state === "paused") return h("div", { class: "standing" }, big("Paused"), small(d.area ? `Part way through ${d.area}` : ""));
+  if (d.state === "done") return h("div", { class: "standing" }, big("Every area is drafted"));
+  if (d.state === "ended") return h("div", { class: "standing" }, big("An admin ended the draft"));
+  return null;
+}
+
+function draftWidget(feed) {
+  const d = feed.draft;
+  if (!d || typeof d !== "object") return note("update");
+  const list = moves(d, options);
+  if (options.layout === "row") {
+    return h("div", { class: "panel draft row" },
+      h("div", { class: "where" }, h("b", {}, heading(d)), h("span", {}, pickCount(d))),
+      d.state === "picking" ? onClock(d) : standing(d),
+      h("div", { class: "strip" }, list.map(chip)));
+  }
+  const last = latest(d);
+  return panel(
+    head(heading(d), pickCount(d)),
+    d.state === "picking" ? onClock(d) : standing(d),
+    d.state === "picking" && Array.isArray(d.next) && d.next.length
+      ? h("div", { class: "next" }, "Up next: ", d.next.flatMap((p, i) => [i ? ", " : "", h("b", { class: p.you ? "you" : "" }, p.name)]))
+      : null,
+    last ? h("div", { class: "latest" }, famPic(last.family, "latest-art"),
+      h("div", {}, h("div", { class: "t" }, `${last.trainer || "Nobody"} ${last.kind === "pick" ? "picked" : last.kind === "wildcard" ? "took" : "was given"}`),
+        h("div", { class: "f" }, last.family.name))) : null,
+    list.length ? h("div", { class: "log" }, list.map(move)) : null,
+  );
+}
+
+const WIDGETS = { party, badges, drafted, draft: draftWidget };
 let drawn = "";
 let fed = false; // a feed is on screen: a bot that stops answering for a while leaves it there
 
@@ -189,8 +293,10 @@ function show(node, text) {
 
 function draw(feed, text) {
   fed = true;
+  if (Number.isFinite(feed.draft?.now)) skew = feed.draft.now - Date.now() / 1000;
   dress(feed);
-  show(WIDGETS[widget](feed), text);
+  // the bot's time changes every feed; only a change in what's shown draws the widget again
+  show(WIDGETS[widget](feed), text.replace(/"now":\d+,?/, ""));
 }
 
 let failures = 0;
@@ -225,7 +331,9 @@ async function ask() {
 if (!WIDGETS[widget]) {
   root.textContent = "";
 } else if (options.demo) {
-  draw(options.demo === "hidden" ? { ...DEMO, party: null, hidden: DEMO.hiddenReason } : DEMO, options.demo);
+  const demo = options.demo === "hidden" ? { ...DEMO, party: null, hidden: DEMO.hiddenReason }
+    : options.demo === "between" ? { ...DEMO, draft: DEMO_BETWEEN } : DEMO;
+  draw(demo, options.demo);
 } else if (!options.key || !options.address) {
   show(note("setup"), "setup");
 } else {

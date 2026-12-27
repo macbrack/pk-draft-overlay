@@ -6,7 +6,9 @@ export const POLL = 10_000; // the bot's feed: the game syncs within about 15 s 
 
 const THEMES = ["bot", "dark", "light", "bare"]; // bot: the trainer's own /boxstyle looks, from the feed
 const LAYOUTS = ["column", "row"];
-const HIDEABLE = ["title", "hp", "item", "kos", "level", "status", "uncaught", "count"];
+const HIDEABLE = ["title", "hp", "item", "kos", "level", "status", "uncaught", "count",
+  // the draft widget's parts
+  "timer", "next", "latest", "log", "sprites", "times", "numbers", "mine"];
 
 // Options come from the link's `?` part (what a streamer edits) and its `#` part (where the bot puts the key and
 // address); either may hold them, the `?` part winning. The key and address are only ever read from the `#` part,
@@ -38,6 +40,7 @@ export function readOptions(search, hash) {
     from: slot ?? whole(get("from"), 1, 6) ?? 1,
     to: slot ?? whole(get("to"), 1, 6) ?? 6,
     cols: whole(get("cols"), 1, 30),
+    log: whole(get("log"), 0, LOG_MOST),
     scale: Number.isFinite(scale) && scale >= 0.5 && scale <= 4 ? scale : 1,
     hide,
   };
@@ -158,4 +161,91 @@ export const NOTES = {
   stopped: ["Draft not running", "The draft this link belongs to isn't running right now."],
   offline: ["Can't reach the bot", "Trying again shortly."],
   waiting: ["Waiting for your game", "Your party shows here once your game syncs with the draft bot."],
+  update: ["Bot update needed", "The draft bot doesn't send the draft yet. It will after its next update."],
 };
+
+// ---------- the draft widget ----------
+
+export const LOG_MOST = 30; // the bot sends at most this many moves (overlay-feed.md, `draft.log`)
+export const LOG_SHOWN = { column: 6, row: 8 }; // moves shown unless the link sets `log`
+
+const MOVES = ["pick", "pass", "wildcard", "given", "trade"];
+
+// The moves a draft widget lists: the kinds this page knows, newest first, as many as the link asks for.
+export function moves(draft, options) {
+  const log = Array.isArray(draft?.log) ? draft.log : [];
+  const most = options.log ?? LOG_SHOWN[options.layout] ?? LOG_SHOWN.column;
+  return log.filter((m) => m && MOVES.includes(m.kind)).slice(0, most);
+}
+
+// The newest move that put a family somewhere (a pick, a wildcard or a family given): the widget's "latest pick".
+export function latest(draft) {
+  const log = Array.isArray(draft?.log) ? draft.log : [];
+  return log.find((m) => m && ["pick", "wildcard", "given"].includes(m.kind) && m.family) || null;
+}
+
+// Time as a clock shows it: 4:05 under an hour, 2h 14m from there, 3d 4h from a day.
+export function span(seconds) {
+  const s = Math.max(0, Math.floor(seconds));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (d) return `${d}d ${h}h`;
+  if (h) return `${h}h ${String(m).padStart(2, "0")}m`;
+  return `${m}:${String(s % 60).padStart(2, "0")}`;
+}
+
+// How long ago a move was: now, 4m, 2h, 3d.
+export function ago(at, now) {
+  if (!Number.isFinite(at) || !Number.isFinite(now)) return "";
+  const s = Math.max(0, now - at);
+  if (s < 60) return "now";
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h`;
+  return `${Math.floor(s / 86400)}d`;
+}
+
+const STOPPED = {
+  paused: "Paused",
+  held: "Held",
+  hours: "Waiting for active hours",
+  ready: "Waiting for everyone to be ready",
+  first: "First turn, not timed",
+  waiting: "Waiting",
+};
+
+// What the timer box says at `now` (the bot's time): a countdown to `due` while it runs, else the time left and why
+// it's stopped. Nothing for no timer, or one stopped with no turn to time.
+export function clock(timer, now) {
+  if (!timer || typeof timer !== "object") return null;
+  const running = Number.isFinite(timer.due) && !timer.stopped;
+  if (running) {
+    const rest = timer.due - now;
+    return { text: span(rest), note: timer.kind === "speed" ? "Auto pick" : "", low: rest <= (timer.kind === "speed" ? 10 : 60), running };
+  }
+  if (timer.stopped === "idle" || !STOPPED[timer.stopped]) return null;
+  return { text: Number.isFinite(timer.left) ? span(timer.left) : "", note: STOPPED[timer.stopped], low: false, running };
+}
+
+// The draft widget's heading: the area, or what the draft is doing when no area is being drafted.
+export function heading(draft) {
+  switch (draft?.state) {
+    case "done":
+      return "Draft complete";
+    case "ended":
+      return "Draft ended";
+    case "between":
+      return "Between areas";
+    default:
+      return draft?.area || "Draft";
+  }
+}
+
+// The count beside the heading: the pick being made while picking ("Pick 7 of 24"), how far it got while paused.
+export function pickCount(draft) {
+  const p = draft?.picks;
+  if (!p || !Number.isInteger(p.made) || !Number.isInteger(p.total) || p.total <= 0) return "";
+  if (draft.state === "picking") return `Pick ${Math.min(p.made + 1, p.total)} of ${p.total}`;
+  if (draft.state === "paused") return `${p.made} of ${p.total} picked`;
+  return "";
+}

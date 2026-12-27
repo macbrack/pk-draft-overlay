@@ -2,7 +2,7 @@
 
 Stream widgets for leagues run with the Pokemon Drafter Discord bot and the
 [Pokemon Draft Connector](https://github.com/macbrack/pk-draft-connector): your party, your badges and the families you
-drafted, live from your game, as OBS Browser Sources.
+drafted, live from your game, and the draft itself as it goes, as OBS Browser Sources.
 
 **Setup, every option and live demos: https://macbrack.github.io/pk-draft-overlay/**
 
@@ -19,12 +19,13 @@ HP and status need connector 1.30 or later; with an older one the party shows wi
 | `party.html` | Your party: nickname, level, HP, status, held item, knockouts; shiny marked. Hidden while a tournament you're in keeps teams hidden. |
 | `badges.html` | Every badge of the game, the ones you've won in colour. |
 | `drafted.html` | The families you drafted, in your `/boxstyle` sort, marked once your game holds one. |
+| `draft.html` | The draft live, so you needn't share your Discord: whose turn it is with their timer, who's next, the latest pick and a log of the newest picks, passes, wildcards and trades. |
 
 They're drawn in your `/boxstyle` looks (Colors, your own colours, wallpaper, card frame, name style, knockouts and
 shinies) unless the link names a theme of the overlay's own.
 
 Options go after a `?` before the link's `#`: `party.html?theme=light&layout=row#k=...`. `theme` (`dark`, `light`,
-`bare`), `layout=row`, `slot`, `from`/`to`, `cols`, `scale`, `hide`. The guide page lists them all. Try any widget
+`bare`), `layout=row`, `slot`, `from`/`to`, `cols`, `scale`, `hide`, `log`. The guide page lists them all. Try any widget
 with `#demo` in place of the bot's part.
 
 ## Privacy

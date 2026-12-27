@@ -102,6 +102,10 @@ figure {
   margin: 0;
 }
 
+figure.wide {
+  flex-basis: 100%;
+}
+
 iframe {
   display: block;
   width: 330px;
@@ -139,6 +143,16 @@ figcaption {
 
 figcaption code {
   background: rgba(0, 0, 0, 0.3);
+}
+
+iframe.draft {
+  width: 370px;
+  height: 560px;
+}
+
+iframe.ticker {
+  width: 100%;
+  height: 90px;
 }
 
 iframe.hidden {

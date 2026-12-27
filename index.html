@@ -10,7 +10,7 @@
 <body>
 <main>
   <h1>Draft overlay for OBS</h1>
-  <p class="lead">Show your party, badges and drafted families on stream, live from your game, for leagues run with the
+  <p class="lead">Show your party, badges, drafted families and the draft itself on stream, live from your game, for leagues run with the
   Pokemon Drafter bot and the Pokemon Draft Connector.</p>
 
   <h2>Set it up</h2>
@@ -32,7 +32,14 @@
     <figure><iframe src="drafted.html#demo" title="Drafted" class="drafted"></iframe><figcaption><code>drafted.html</code></figcaption></figure>
     <figure><iframe src="party.html?slot=1#demo" title="One party member" class="one"></iframe><figcaption><code>party.html</code> with <code>slot=1</code></figcaption></figure>
     <figure><iframe src="party.html#demo=hidden" title="Team hidden" class="hidden"></iframe><figcaption>While a tournament keeps teams hidden</figcaption></figure>
+    <figure><iframe src="draft.html#demo" title="Draft" class="draft"></iframe><figcaption><code>draft.html</code>: the draft live</figcaption></figure>
+    <figure><iframe src="draft.html?theme=light#demo=between" title="Draft between areas" class="draft"></iframe><figcaption><code>draft.html</code> between areas, <code>theme=light</code></figcaption></figure>
+    <figure class="wide"><iframe src="draft.html?layout=row#demo" title="Draft ticker" class="ticker"></iframe><figcaption><code>draft.html</code> with <code>layout=row</code>, a ticker across the stream</figcaption></figure>
   </div>
+  <p>The <b>draft</b> widget follows your draft as it goes, so you needn't share your Discord on stream: the area and
+  its pick count, whose turn it is with their pick timer or speed draft countdown, who's up next, the latest pick and a
+  log of the newest picks, passes, wildcards, trades and families an admin gave. Your own turns and picks are in your
+  accent colour. It shows only what the draft's board shows everyone: never anyone's queued picks or Recommend.</p>
 
   <h2>Options</h2>
   <p>Add options before the <code>#</code> in your link, after a <code>?</code>, joined with <code>&amp;</code>:
@@ -40,12 +47,13 @@
   <table>
     <tr><th>Option</th><th>Widgets</th><th>What it does</th></tr>
     <tr><td><code>theme=dark</code>, <code>light</code>, <code>bare</code></td><td>all</td><td>The overlay's own dark panels, light panels, or no panels with outlined text, in place of your bot looks (below).</td></tr>
-    <tr><td><code>layout=row</code></td><td>party</td><td>The party side by side instead of one under another.</td></tr>
+    <tr><td><code>layout=row</code></td><td>party, draft</td><td>The party side by side instead of one under another; the draft as a ticker across the stream.</td></tr>
     <tr><td><code>slot=1</code> to <code>6</code></td><td>party</td><td>One member of the party, for a source each.</td></tr>
     <tr><td><code>from=1&amp;to=3</code></td><td>party</td><td>Part of the party.</td></tr>
     <tr><td><code>cols=9</code></td><td>badges, drafted</td><td>How many to a row.</td></tr>
     <tr><td><code>scale=1.5</code></td><td>all</td><td>Bigger or smaller (0.5 to 4), drawn sharp at that size.</td></tr>
-    <tr><td><code>hide=hp,item</code></td><td>all</td><td>Leave things out: <code>title</code>, <code>count</code>, <code>hp</code>, <code>item</code>, <code>kos</code>, <code>level</code>, <code>status</code>, <code>uncaught</code>.</td></tr>
+    <tr><td><code>hide=hp,item</code></td><td>all</td><td>Leave things out: <code>title</code>, <code>count</code>, <code>hp</code>, <code>item</code>, <code>kos</code>, <code>level</code>, <code>status</code>, <code>uncaught</code>; on the draft, <code>timer</code>, <code>next</code> (who's up next), <code>latest</code> (the latest pick), <code>log</code>, <code>sprites</code>, <code>times</code>, <code>numbers</code> (pick numbers) and <code>mine</code> (your own in your accent colour).</td></tr>
+    <tr><td><code>log=10</code></td><td>draft</td><td>How many moves the log lists (0 to 30; 6 by default, 8 in a row).</td></tr>
   </table>
   <p>To try a widget before your draft starts, open it with <code>#demo</code> in place of the bot's part:
   <code>party.html?theme=bare#demo</code>.</p>
