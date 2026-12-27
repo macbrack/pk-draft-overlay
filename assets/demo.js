@@ -62,6 +62,8 @@ const LEFT = [["Riolu", 447], ["Ralts", 280], ["Shinx", 403], ["Litwick", 607], 
 const families = (left) => [...left.map(([name, dex]) => ({ ...fam(name, dex), by: null, you: false })),
   ...DEMO_DRAFT.log.filter((m) => m.kind === "pick").map((m) => ({ ...m.family, by: m.trainer, you: m.you }))];
 DEMO_DRAFT.families = families(LEFT);
+DEMO_DRAFT.trainers = [{ name: "Trainer", you: true, total: 14 }, { name: "Josh", you: false, total: 15 },
+  { name: "Duckie", you: false, total: 14 }, { name: "Tangents", you: false, total: 15 }];
 // a big area: more families than a page holds, so the widget turns its pages
 const MORE = [["Chikorita", 152], ["Cyndaquil", 155], ["Totodile", 158], ["Mareep", 179], ["Wooper", 194],
   ["Murkrow", 198], ["Gligar", 207], ["Snubbull", 209], ["Teddiursa", 216], ["Slugma", 218], ["Swinub", 220],
@@ -71,7 +73,14 @@ const MORE = [["Chikorita", 152], ["Cyndaquil", 155], ["Totodile", 158], ["Maree
   ["Spoink", 325], ["Swablu", 333], ["Barboach", 339], ["Corphish", 341], ["Baltoy", 343], ["Lileep", 345],
   ["Anorith", 347], ["Feebas", 349], ["Shuppet", 353], ["Duskull", 355], ["Spheal", 363], ["Clamperl", 366],
   ["Starly", 396]];
-export const DEMO_BIG = { ...DEMO_DRAFT, picks: { made: 6, total: 48 }, families: families([...LEFT, ...MORE]) };
+export const DEMO_BIG = { ...DEMO_DRAFT, picks: { made: 6, total: 48 }, families: families([...LEFT, ...MORE]),
+  trainers: [...DEMO_DRAFT.trainers, { name: "Aby", you: false, total: 13 }, { name: "Corey", you: false, total: 14 }] };
+// late in the big area: every trainer holds a full row of its families
+const SIX = ["Trainer", "Josh", "Duckie", "Tangents", "Aby", "Corey"];
+export const DEMO_LATE = { ...DEMO_BIG, picks: { made: 42, total: 48 },
+  families: DEMO_BIG.families.map((f, i) => (f.by || i >= 36 ? f : { ...f, by: SIX[i % 6], you: i % 6 === 0 }))
+    .sort((a, b) => Number(Boolean(a.by)) - Number(Boolean(b.by))),
+  trainers: SIX.map((name, i) => ({ name, you: i === 0, total: 20 + i })) };
 export const DEMO_BETWEEN = {
   ...DEMO_DRAFT, state: "between", area: "Split 4", picks: { made: 0, total: 22 }, up: null, next: [], timer: null,
   lined_up: { areas: ["Split 4"], opener: "Tangents", you: false }, families: families(LEFT).filter((f) => !f.by),

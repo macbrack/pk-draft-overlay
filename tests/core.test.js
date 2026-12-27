@@ -108,7 +108,7 @@ test("a bot that sends no show draws every part on a panel, as before", () => {
     badges: { count: true, unwon: true }, drafted: { count: true, marks: true, uncaught: true },
     box: { level: true, undrafted: true, slots: true },
     draft: { timer: true, next: true, latest: true, log: true, sprites: true, times: true, numbers: true, mine: true,
-             families: true, taken: true, names: true, layout: null, length: null, rows: null },
+             families: true, taken: true, names: true, cam: true, layout: null, length: null, rows: null },
   });
   assert.deepEqual(visible({ party: "junk", badges: null }), all);
 });
@@ -219,4 +219,42 @@ test("the area's families come in pages, drafted ones last or left out, and a bi
   assert.equal(draftOptions(readOptions("?rows=2", "#k=x"), fromBot).rows, 2);
   assert.equal(draftOptions(readOptions("?rows=99", "#k=x"), seen({ draft: { rows: 40 } }).draft).rows, null);
   assert.deepEqual([...readOptions("?hide=families,taken,names", "").hide], ["families", "taken", "names"]);
+});
+
+test("the full-screen draft comes from the bot or the link, and its webcam spot can be left out", async () => {
+  const { draftOptions, visible: seen, FAMILY_COLS } = await import("../assets/core.js");
+  assert.equal(draftOptions(readOptions("", "#k=x"), seen({ draft: { layout: "stage" } }).draft).layout, "stage");
+  assert.equal(draftOptions(readOptions("?layout=stage", "#k=x"), seen(null).draft).layout, "stage");
+  assert.equal(draftOptions(readOptions("?layout=column", "#k=x"), seen({ draft: { layout: "stage" } }).draft).layout, "column");
+  assert.equal(draftOptions(readOptions("", "#k=x"), seen(null).draft).layout, "column"); // an older bot: as before
+  assert.equal(seen({ draft: { cam: false } }).draft.cam, false);
+  assert.equal(seen(null).draft.cam, true);
+  assert.ok(readOptions("?hide=cam", "").hide.has("cam"));
+  assert.equal(FAMILY_COLS.stage, 9);
+});
+
+test("the bot's full screen gives way to a panel or ticker where the source is shaped for one", async () => {
+  const { fitLayout } = await import("../assets/core.js");
+  const fromBot = { layout: "stage", layoutGiven: false };
+  assert.equal(fitLayout(fromBot, 1920, 1080).layout, "stage");
+  assert.equal(fitLayout(fromBot, 1280, 720).layout, "stage");
+  assert.equal(fitLayout(fromBot, 420, 1000).layout, "column"); // a side panel set up before
+  assert.equal(fitLayout(fromBot, 1800, 120).layout, "row"); // a ticker's strip
+  assert.equal(fitLayout({ layout: "stage", layoutGiven: true }, 420, 1000).layout, "stage"); // the link's word wins
+  assert.equal(fitLayout({ layout: "column", layoutGiven: false }, 1920, 1080).layout, "column");
+});
+
+test("every pick of the area fits its trainer's card, smaller as there are more", async () => {
+  const { pickSize } = await import("../assets/core.js");
+  const fits = (cards, most, w, h) => {
+    const s = pickSize(cards, most, w, h);
+    const across = Math.floor((w + 8) / (s + 8));
+    return Math.ceil(most / across) * (s + 8) - 8 <= (h - (cards - 1) * 10) / cards - 54;
+  };
+  // under the webcam: 2 or 4 trainers in one column, 6 or 8 in two; without it, 8 in one
+  for (const [cards, most, w, h] of [[2, 24, 528, 581], [4, 12, 528, 581], [3, 8, 232, 581], [4, 6, 232, 581],
+    [8, 6, 528, 920], [2, 0, 528, 581]]) {
+    assert.ok(fits(cards, most, w, h), `${cards} cards, ${most} picks each`);
+  }
+  assert.ok(pickSize(2, 3, 528, 581) > pickSize(2, 24, 528, 581));
 });

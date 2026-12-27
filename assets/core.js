@@ -5,10 +5,10 @@ export const VERSION = 1;
 export const POLL = 10_000; // the bot's feed: the game syncs within about 15 s of a change (poke-drafter overlay-feed.md)
 
 const THEMES = ["bot", "dark", "light", "bare"]; // bot: the trainer's own /boxstyle looks, from the feed
-const LAYOUTS = ["column", "row"];
+const LAYOUTS = ["column", "row", "stage"];
 const HIDEABLE = ["title", "hp", "item", "kos", "level", "status", "uncaught", "count",
   // the draft widget's parts
-  "timer", "next", "latest", "log", "sprites", "times", "numbers", "mine", "families", "taken", "names"];
+  "timer", "next", "latest", "log", "sprites", "times", "numbers", "mine", "families", "taken", "names", "cam"];
 
 // Options come from the link's `?` part (what a streamer edits) and its `#` part (where the bot puts the key and
 // address); either may hold them, the `?` part winning. The key and address are only ever read from the `#` part,
@@ -64,7 +64,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const FRAMES = ["prism"];
 
 // The draft widget's parts a trainer can hide in the bot, named as the link's `hide=` names them.
-export const DRAFT_PARTS = ["timer", "next", "latest", "log", "sprites", "times", "numbers", "mine", "families", "taken", "names"];
+export const DRAFT_PARTS = ["timer", "next", "latest", "log", "sprites", "times", "numbers", "mine", "families", "taken", "names", "cam"];
 
 // What a widget shows (the feed's `show`, the trainer's overlay options in the bot, poke-drafter overlay-feed.md):
 // every part shown, on a panel, where a bot sends none or leaves one out, so an older bot draws as it always did.
@@ -106,6 +106,30 @@ export function draftOptions(options, draft) {
     log: options.log ?? draft?.length ?? null,
     rows: options.rows ?? draft?.rows ?? null,
   };
+}
+
+// The full-screen draft is drawn for a stream-sized source. Where it's the trainer's choice in the bot (the link names
+// no layout) and the source is shaped for something else, the layout that fits it: a ticker for a short, wide source, a
+// panel for a narrow one, so a source set up beside the game before the full screen came keeps working.
+export function fitLayout(shape, width, height) {
+  if (shape.layout !== "stage" || shape.layoutGiven || !(width > 0 && height > 0)) return shape;
+  if (height < 360 && width >= height * 3) return { ...shape, layout: "row" };
+  if (width < height * 1.3) return { ...shape, layout: "column" };
+  return shape;
+}
+
+// The size of each pick in the full-screen draft's trainer cards (px): the largest that lets every trainer's picks this
+// area fit their card, wrapping onto more rows, with `cards` cards stacked in `height` and each `width` wide inside.
+export function pickSize(cards, most, width, height) {
+  const head = 34; // a card's name line and padding
+  const gap = 8;
+  const room = (height - (cards - 1) * 10) / Math.max(1, cards) - head - 20;
+  for (let size = 64; size > 20; size -= 2) {
+    const across = Math.max(1, Math.floor((width + gap) / (size + gap)));
+    const rows = Math.max(1, Math.ceil(most / across));
+    if (rows * (size + gap) - gap <= room) return size;
+  }
+  return 20;
 }
 
 // A colour as CSS with some of the stream showing through, so a panel sits on the game like the overlay's own themes.
@@ -248,7 +272,7 @@ export function latest(draft) {
 
 // ---------- the area's families (the feed's `draft.families`, as the board shows them) ----------
 
-export const FAMILY_COLS = { column: 6, row: 12 }; // families a row unless the link sets `cols`
+export const FAMILY_COLS = { column: 6, row: 12, stage: 9 }; // families a row unless the link sets `cols`
 export const FAMILY_ROWS = 4; // rows a page in the panel unless the link sets `rows`; the ticker has one
 export const FAMILY_TURN = 8_000; // how long each page of a big area stays on screen
 

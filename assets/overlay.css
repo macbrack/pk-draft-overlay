@@ -715,7 +715,8 @@ span.badge-art.none {
   gap: 14px;
   padding: 10px 14px;
   width: var(--draft-width, auto);
-  max-width: 100vw;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
 }
 
 .draft.row .where {
@@ -874,7 +875,10 @@ span.badge-art.none {
 .hide-count .draft.row .where span,
 .hide-timer .timer,
 .hide-next .next,
+.hide-title .stage-top,
+.hide-count .stage-top span,
 .hide-latest .latest,
+.hide-latest .hero-last,
 .hide-log .log,
 .hide-log .strip,
 .hide-sprites .log-art,
@@ -898,7 +902,10 @@ span.badge-art.none {
 }
 
 .hide-mine .you,
-.hide-mine .clock.you .label {
+.hide-mine .clock.you .label,
+.hide-mine .hero.you .label,
+.hide-mine .hero-last b.you,
+.hide-mine .trainer-card.you .tc-head b {
   color: inherit;
 }
 
@@ -950,3 +957,315 @@ span.badge-art.none {
   color: var(--ink);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
+
+/* layout=stage: the draft as the whole stream, drawn at 1920x1080 and scaled to the source (--fit) */
+.draft-page:has(.stage) {
+  overflow: hidden;
+}
+
+.draft-page .stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  transform: scale(var(--fit, 1));
+  transform-origin: top left;
+  box-sizing: border-box;
+  padding: 36px 40px;
+  display: grid;
+  grid-template-columns: 1fr 560px;
+  grid-template-rows: auto 1fr;
+  gap: 24px 28px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.stage-top {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+}
+
+.stage-top b {
+  font-size: 40px;
+  font-weight: 750;
+  color: var(--title, var(--ink));
+}
+
+.stage-top span {
+  font-size: 26px;
+  color: var(--soft);
+}
+
+.stage-main,
+.stage-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 16px 28px;
+  padding: 28px 32px;
+  border-radius: 22px;
+  background: var(--tile);
+}
+
+.hero .label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.hero.you .label {
+  color: var(--count, var(--shiny));
+}
+
+.hero .dot {
+  width: 16px;
+  height: 16px;
+}
+
+/* one line, whatever the name: a long one is drawn smaller, then cut short */
+.hero-name {
+  font-size: 88px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--title, var(--ink));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-name.long {
+  font-size: 64px;
+}
+
+.hero-name.longer {
+  font-size: 48px;
+}
+
+.hero-who {
+  min-width: 0;
+}
+
+.hero .next {
+  margin-top: 6px;
+  font-size: 24px;
+  color: var(--soft);
+  white-space: pre-wrap;
+}
+
+.hero .timer {
+  align-self: start;
+  padding: 14px 26px;
+  border-radius: 16px;
+  font-size: 64px;
+}
+
+.hero .timer small {
+  font-size: 20px;
+}
+
+.hero .timer b {
+  font-size: 76px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-last {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 24px;
+  color: var(--soft);
+  white-space: pre;
+}
+
+.hero-last b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.hero-last b.you {
+  color: var(--count, var(--shiny));
+}
+
+.hero-art {
+  width: 88px;
+  height: 88px;
+  margin: -28px -6px;
+}
+
+.hero.idle {
+  display: block;
+}
+
+.hero.idle .big {
+  font-size: 72px;
+  font-weight: 800;
+}
+
+.hero.idle .small {
+  font-size: 26px;
+  color: var(--soft);
+}
+
+.families.big {
+  flex: 1;
+  margin: 0;
+  min-height: 0;
+}
+
+.families.big .fam-head {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.families.big .fam-grid {
+  gap: 12px;
+}
+
+.families.big .ft {
+  padding: 4px 4px 8px;
+  border-radius: 14px;
+}
+
+/* a picture is drawn on a frame with room around the Pokemon, so it's drawn past its box to fill the tile */
+.families.big .ft-art {
+  width: 128px;
+  height: 128px;
+  margin: -16px 0 -20px;
+}
+
+.families.big .ft-name {
+  font-size: 20px;
+}
+
+.cam {
+  flex: none;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+}
+
+.cam.demo {
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--line);
+  font-size: 22px;
+  color: var(--soft);
+}
+
+.trainers {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trainers.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+
+.trainer-card {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--tile);
+  border-left: 6px solid transparent;
+}
+
+.trainer-card.up {
+  border-left-color: var(--count, var(--hp-high));
+}
+
+.tc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.tc-head b {
+  font-size: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trainer-card.you .tc-head b {
+  color: var(--count, var(--shiny));
+}
+
+.tc-head i {
+  font-style: normal;
+  font-size: 17px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+/* every pick of the area, wrapping; --pick is sized so they all fit (pickSize) */
+.tc-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: var(--pick, 56px);
+}
+
+.tc-pick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--pick, 56px);
+  height: var(--pick, 56px);
+  border-radius: 10px;
+  background: var(--well, rgba(255, 255, 255, 0.04));
+}
+
+.tc-pick.newest {
+  box-shadow: 0 0 0 3px var(--count, var(--shiny));
+}
+
+/* a stand-in where the game has no picture: the square alone, inside its place */
+.tc-art.none,
+.ft-art.none,
+.hero-art.none {
+  transform: scale(0.55);
+}
+
+.trainers.two .tc-head .all {
+  display: none;
+}
+
+.tc-art {
+  width: calc(var(--pick, 56px) * 1.7);
+  height: calc(var(--pick, 56px) * 1.7);
+  margin: calc(var(--pick, 56px) * -0.35);
+}
+
