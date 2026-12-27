@@ -16,7 +16,7 @@ theme of the overlay's own. **The contract is poke-drafter's `docs/overlay-feed.
 never stop reading a key a bot still sends.
 
 ## Layout
-- `party.html`, `badges.html`, `drafted.html`: one widget each (`data-widget`); the same shell otherwise.
+- `party.html`, `badges.html`, `drafted.html`, `draft.html`: one widget each (`data-widget`); the same shell otherwise.
 - `assets/core.js`: everything decided without the page (options, slots, HP, status, retry timing); `tests/` checks it.
 - `assets/overlay.js`: the page: fetching and drawing. `assets/demo.js`: the `#demo` feed.
 - `assets/overlay.css`: the widgets' look; colours and sizes are CSS variables streamers override in OBS (README).
