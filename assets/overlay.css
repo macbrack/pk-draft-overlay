@@ -768,7 +768,108 @@ span.badge-art.none {
   font-weight: 650;
 }
 
+/* the area's families, as the board shows them */
+.families {
+  margin-top: 12px;
+}
+
+.fam-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.fam-head i {
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.fam-grid {
+  display: grid;
+  gap: 4px;
+}
+
+.fam-grid[hidden] {
+  display: none;
+}
+
+.ft {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 2px 0 3px;
+  border-radius: 8px;
+  background: var(--tile);
+}
+
+.ft-art {
+  width: 40px;
+  height: 40px;
+}
+
+.ft-name {
+  max-width: 100%;
+  padding: 0 3px;
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ft.taken {
+  background: transparent;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+.ft.taken .ft-art {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.ft.taken .ft-name {
+  color: var(--soft);
+}
+
+.ft.taken .ft-name.you {
+  color: var(--count, var(--shiny));
+  font-weight: 650;
+}
+
+.families.row {
+  margin: 0;
+  flex: none;
+}
+
+.families.row .fam-head {
+  margin-bottom: 2px;
+}
+
+.families.row .fam-grid {
+  gap: 2px;
+}
+
+.families.row .ft {
+  padding: 0;
+}
+
+.families.row .ft-art {
+  width: 34px;
+  height: 34px;
+}
+
 /* What a streamer can leave out (hide=...). */
+.hide-families .families,
+.hide-names .ft-name,
 .hide-title .draft.row .where,
 .hide-count .draft.row .where span,
 .hide-timer .timer,

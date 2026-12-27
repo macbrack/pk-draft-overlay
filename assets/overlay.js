@@ -2,10 +2,10 @@
 // the feed says is set as text, never as markup: trainer names and nicknames are typed by players.
 import {
   BOX_POLL, DRAFT_PARTS, NOTES, boxSlots, after, ago, artUrl, clock, demoArt, draftOptions, feedUrl, heading, health,
-  latest, looks, moves, pickCount,
+  FAMILY_COLS, FAMILY_ROWS, familyPages, latest, looks, moves, pageAt, pickCount,
   readOptions, slots, status, visible,
 } from "./core.js";
-import { DEMO, DEMO_BETWEEN } from "./demo.js";
+import { DEMO, DEMO_BETWEEN, DEMO_BIG } from "./demo.js";
 
 const options = readOptions(location.search, location.hash);
 const widget = document.body.dataset.widget;
@@ -221,6 +221,7 @@ function tickTimer(box) {
 setInterval(() => {
   document.querySelectorAll(".timer[data-timer]").forEach(tickTimer);
   for (const el of document.querySelectorAll(".ago[data-at]")) el.textContent = ago(Number(el.dataset.at), botNow());
+  document.querySelectorAll(".families").forEach(turnPage);
 }, 1000);
 
 const famPic = (fam, cls) => picture(fam?.art, cls, fam?.name);
@@ -275,6 +276,36 @@ function standing(d) {
   return null;
 }
 
+// The area's families as the board shows everyone (the feed's `draft.families`): what's still up for grabs, then
+// what's been drafted here, greyed with who took it. A big area turns its pages, so every family gets its time.
+function families(d, shape) {
+  if (!["picking", "paused", "between"].includes(d.state)) return null;
+  const row = shape.layout === "row";
+  const cols = shape.cols || FAMILY_COLS[shape.layout] || FAMILY_COLS.column;
+  const rows = row ? 1 : shape.rows || FAMILY_ROWS;
+  const taken = !row && !options.hide.has("taken") && parts.draft.taken;
+  const pages = familyPages(d, taken, cols * rows);
+  if (!pages.length) return null;
+  const open = d.families.filter((f) => f && !f.by).length;
+  const tile = (f) =>
+    h("div", { class: `ft${f.by ? " taken" : ""}`, title: f.name }, famPic(f, "ft-art"),
+      row ? null : h("span", { class: `ft-name${f.by && f.you ? " you" : ""}` }, f.by || short(f.name)));
+  const box = h("div", { class: `families${row ? " row" : ""}` },
+    h("div", { class: "fam-head" }, h("b", {}, d.state === "between" ? "Families" : "Up for grabs"),
+      h("i", {}, h("span", {}, `${open} left`), h("span", { class: "pg" }))),
+    ...pages.map((page) => h("div", { class: "fam-grid", style: { gridTemplateColumns: `repeat(${cols}, ${row ? "34px" : "minmax(0, 1fr)"})` } }, page.map(tile))));
+  turnPage(box);
+  return box;
+}
+
+function turnPage(box) {
+  const pages = box.querySelectorAll(".fam-grid");
+  const at = pageAt(pages.length, Date.now());
+  pages.forEach((page, i) => (page.hidden = i !== at));
+  const pg = box.querySelector(".pg");
+  if (pg) pg.textContent = pages.length > 1 ? ` · ${at + 1}/${pages.length}` : "";
+}
+
 function draftWidget(feed) {
   const d = feed.draft;
   if (!d || typeof d !== "object") return note("update");
@@ -284,7 +315,8 @@ function draftWidget(feed) {
     return h("div", { class: "panel draft row" },
       parts.titles ? h("div", { class: "where" }, h("b", {}, heading(d)), h("span", {}, pickCount(d))) : null,
       d.state === "picking" ? onClock(d) : standing(d),
-      h("div", { class: "strip" }, list.map(chip)));
+      h("div", { class: "strip" }, list.map(chip)),
+      families(d, shape));
   }
   const last = latest(d);
   return panel(
@@ -297,6 +329,7 @@ function draftWidget(feed) {
       h("div", {}, h("div", { class: "t" }, `${last.trainer || "Nobody"} ${last.kind === "pick" ? "picked" : last.kind === "wildcard" ? "took" : "was given"}`),
         h("div", { class: "f" }, last.family.name))) : null,
     list.length ? h("div", { class: "log" }, list.map(move)) : null,
+    families(d, shape),
   );
 }
 
@@ -378,7 +411,7 @@ if (!WIDGETS[widget]) {
   root.textContent = "";
 } else if (options.demo) {
   const demo = options.demo === "hidden" ? { ...DEMO, party: null, hidden: DEMO.hiddenReason }
-    : options.demo === "between" ? { ...DEMO, draft: DEMO_BETWEEN } : DEMO;
+    : options.demo === "between" ? { ...DEMO, draft: DEMO_BETWEEN } : options.demo === "big" ? { ...DEMO, draft: DEMO_BIG } : DEMO;
   draw(demo, options.demo);
 } else if (!options.key || !options.address) {
   show(note("setup"), "setup");

@@ -108,7 +108,7 @@ test("a bot that sends no show draws every part on a panel, as before", () => {
     badges: { count: true, unwon: true }, drafted: { count: true, marks: true, uncaught: true },
     box: { level: true, undrafted: true, slots: true },
     draft: { timer: true, next: true, latest: true, log: true, sprites: true, times: true, numbers: true, mine: true,
-             layout: null, length: null },
+             families: true, taken: true, names: true, layout: null, length: null, rows: null },
   });
   assert.deepEqual(visible({ party: "junk", badges: null }), all);
 });
@@ -202,4 +202,21 @@ test("the draft widget's layout and log length come from the link, else the trai
   const link = readOptions("?layout=column&log=3", "#k=x");
   assert.deepEqual([draftOptions(link, fromBot).layout, draftOptions(link, fromBot).log], ["column", 3]);
   assert.deepEqual([draftOptions(plain, seen(null).draft).layout, draftOptions(plain, seen(null).draft).log], ["column", null]);
+});
+
+test("the area's families come in pages, drafted ones last or left out, and a big area turns them", async () => {
+  const { familyPages, pageAt, FAMILY_TURN, draftOptions, visible: seen } = await import("../assets/core.js");
+  const fam = (name, by = null) => ({ name, art: null, by, you: false });
+  const draft = { families: [fam("A"), fam("B"), fam("C"), fam("D", "Josh"), null, { art: "x" }] };
+  assert.deepEqual(familyPages(draft, true, 2).map((p) => p.map((f) => f.name)), [["A", "B"], ["C", "D"]]);
+  assert.deepEqual(familyPages(draft, false, 6).map((p) => p.map((f) => f.name)), [["A", "B", "C"]]);
+  assert.deepEqual(familyPages({}, true, 6), []); // an older bot sends none
+  assert.deepEqual([0, 1, 2, 3].map((n) => pageAt(3, n * FAMILY_TURN)), [0, 1, 2, 0]);
+  assert.equal(pageAt(1, 123_456), 0);
+  // rows: the link's, else the trainer's from the bot, else the page's own
+  const fromBot = seen({ draft: { rows: 6 } }).draft;
+  assert.equal(draftOptions(readOptions("", "#k=x"), fromBot).rows, 6);
+  assert.equal(draftOptions(readOptions("?rows=2", "#k=x"), fromBot).rows, 2);
+  assert.equal(draftOptions(readOptions("?rows=99", "#k=x"), seen({ draft: { rows: 40 } }).draft).rows, null);
+  assert.deepEqual([...readOptions("?hide=families,taken,names", "").hide], ["families", "taken", "names"]);
 });
