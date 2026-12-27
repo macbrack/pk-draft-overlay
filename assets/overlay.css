@@ -360,6 +360,7 @@ body {
 .hide-kos .kos,
 .no-kos .kos,
 .hide-level .level,
+.hide-level .cell .lv,
 .hide-status .pill {
   display: none;
 }
