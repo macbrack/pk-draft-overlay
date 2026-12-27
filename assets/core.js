@@ -108,6 +108,30 @@ export function draftOptions(options, draft) {
   };
 }
 
+// The full-screen draft is drawn for a stream-sized source. Where it's the trainer's choice in the bot (the link names
+// no layout) and the source is shaped for something else, the layout that fits it: a ticker for a short, wide source, a
+// panel for a narrow one, so a source set up beside the game before the full screen came keeps working.
+export function fitLayout(shape, width, height) {
+  if (shape.layout !== "stage" || shape.layoutGiven || !(width > 0 && height > 0)) return shape;
+  if (height < 360 && width >= height * 3) return { ...shape, layout: "row" };
+  if (width < height * 1.3) return { ...shape, layout: "column" };
+  return shape;
+}
+
+// The size of each pick in the full-screen draft's trainer cards (px): the largest that lets every trainer's picks this
+// area fit their card, wrapping onto more rows, with `cards` cards stacked in `height` and each `width` wide inside.
+export function pickSize(cards, most, width, height) {
+  const head = 34; // a card's name line and padding
+  const gap = 8;
+  const room = (height - (cards - 1) * 10) / Math.max(1, cards) - head - 20;
+  for (let size = 64; size > 20; size -= 2) {
+    const across = Math.max(1, Math.floor((width + gap) / (size + gap)));
+    const rows = Math.max(1, Math.ceil(most / across));
+    if (rows * (size + gap) - gap <= room) return size;
+  }
+  return 20;
+}
+
 // A colour as CSS with some of the stream showing through, so a panel sits on the game like the overlay's own themes.
 export function seeThrough(hex, alpha) {
   if (!HEX.test(hex)) return "";

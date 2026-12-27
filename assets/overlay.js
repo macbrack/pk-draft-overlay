@@ -2,7 +2,7 @@
 // the feed says is set as text, never as markup: trainer names and nicknames are typed by players.
 import {
   BOX_POLL, DRAFT_PARTS, NOTES, boxSlots, after, ago, artUrl, clock, demoArt, draftOptions, feedUrl, heading, health,
-  FAMILY_COLS, FAMILY_ROWS, familyPages, latest, looks, moves, pageAt, pickCount,
+  FAMILY_COLS, FAMILY_ROWS, familyPages, fitLayout, pickSize, latest, looks, moves, pageAt, pickCount,
   readOptions, slots, status, visible,
 } from "./core.js";
 import { DEMO, DEMO_BETWEEN, DEMO_BIG, DEMO_LATE } from "./demo.js";
@@ -21,7 +21,7 @@ function h(tag, attrs = {}, ...children) {
   for (const [name, value] of Object.entries(attrs)) {
     if (value === null || value === undefined || value === false) continue;
     if (name === "class") node.className = value;
-    else if (name === "style") Object.assign(node.style, value);
+    else if (name === "style") for (const [k, v] of Object.entries(value)) node.style.setProperty(k.startsWith("--") ? k : k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), v);
     else node.setAttribute(name, value === true ? "" : String(value));
   }
   for (const child of children.flat()) {
@@ -326,7 +326,7 @@ function stageHero(d) {
   return h("div", { class: `hero${d.you ? " you" : ""}` },
     h("div", { class: "hero-who" },
       h("div", { class: "label" }, h("span", { class: "dot" }), d.you ? "You're up" : "On the clock"),
-      h("div", { class: "hero-name" }, d.up || ""),
+      h("div", { class: `hero-name${String(d.up || "").length > 22 ? " longer" : String(d.up || "").length > 14 ? " long" : ""}` }, d.up || ""),
       Array.isArray(d.next) && d.next.length
         ? h("div", { class: "next" }, "Up next  ", d.next.flatMap((p, i) => [i ? "  ·  " : "", h("b", { class: p.you ? "you" : "" }, p.name)]))
         : null),
@@ -336,16 +336,23 @@ function stageHero(d) {
       h("b", {}, short(last.family.name))) : null);
 }
 
-function stageTrainers(d) {
+function stageTrainers(d, cam) {
   const list = Array.isArray(d.trainers) ? d.trainers.filter((t) => t && t.name) : [];
   if (!list.length) return null;
   const fams = Array.isArray(d.families) ? d.families.filter((f) => f && f.by) : [];
-  return h("div", { class: `trainers n${Math.min(list.length, 8)}` }, list.map((t) => {
+  const most = Math.max(0, ...list.map((t) => fams.filter((f) => f.by === t.name).length));
+  // the column below the webcam spot (or all of it): 1080 less the stage's padding, top line and gaps
+  const tall = 1080 - 72 - 64 - 24 - (cam ? 315 + 24 : 0);
+  // two columns of cards once one would leave each card too short: past 4 trainers under the webcam, past 8 without
+  const two = list.length > (cam ? 4 : 8);
+  const size = pickSize(two ? Math.ceil(list.length / 2) : list.length, most, two ? 264 - 32 : 560 - 32, tall);
+  return h("div", { class: `trainers${two ? " two" : ""}`, style: { "--pick": `${size}px` } }, list.map((t) => {
     const here = fams.filter((f) => f.by === t.name);
     const up = d.state === "picking" && t.name === d.up;
     const newest = latest(d);
     return h("div", { class: `trainer-card${up ? " up" : ""}${t.you ? " you" : ""}` },
-      h("div", { class: "tc-head" }, h("b", {}, t.name), h("i", {}, Number.isInteger(t.total) ? `${here.length} here · ${t.total} in all` : `${here.length} here`)),
+      h("div", { class: "tc-head" }, h("b", {}, t.name),
+        h("i", {}, `${here.length} here`, Number.isInteger(t.total) ? h("span", { class: "all" }, ` · ${t.total} in all`) : null)),
       h("div", { class: "tc-picks" }, here.map((f) =>
         h("span", { class: `tc-pick${newest && newest.trainer === t.name && newest.family?.name === f.name ? " newest" : ""}` }, famPic(f, "tc-art")))));
   }));
@@ -354,18 +361,19 @@ function stageTrainers(d) {
 function stage(d, shape) {
   fit();
   const grid = families(d, { ...shape, layout: "stage" });
+  const cam = !options.hide.has("cam") && parts.draft.cam;
   return h("div", { class: "stage" },
     h("div", { class: "stage-top" }, h("b", {}, heading(d)), h("span", {}, pickCount(d))),
     h("div", { class: "stage-main" }, stageHero(d), grid || h("div", { class: "families empty" })),
     h("div", { class: "stage-side" },
-      options.hide.has("cam") || !parts.draft.cam ? null : h("div", { class: `cam${options.demo ? " demo" : ""}` }, options.demo ? "Your webcam" : null),
-      stageTrainers(d)));
+      cam ? h("div", { class: `cam${options.demo ? " demo" : ""}` }, options.demo ? "Your webcam" : null) : null,
+      stageTrainers(d, cam)));
 }
 
 function draftWidget(feed) {
   const d = feed.draft;
   if (!d || typeof d !== "object") return note("update");
-  const shape = draftOptions(options, parts.draft);
+  const shape = fitLayout(draftOptions(options, parts.draft), innerWidth, innerHeight);
   if (shape.layout === "stage") return stage(d, shape);
   const list = moves(d, shape);
   if (shape.layout === "row") {

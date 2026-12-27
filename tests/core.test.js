@@ -232,3 +232,29 @@ test("the full-screen draft comes from the bot or the link, and its webcam spot 
   assert.ok(readOptions("?hide=cam", "").hide.has("cam"));
   assert.equal(FAMILY_COLS.stage, 9);
 });
+
+test("the bot's full screen gives way to a panel or ticker where the source is shaped for one", async () => {
+  const { fitLayout } = await import("../assets/core.js");
+  const fromBot = { layout: "stage", layoutGiven: false };
+  assert.equal(fitLayout(fromBot, 1920, 1080).layout, "stage");
+  assert.equal(fitLayout(fromBot, 1280, 720).layout, "stage");
+  assert.equal(fitLayout(fromBot, 420, 1000).layout, "column"); // a side panel set up before
+  assert.equal(fitLayout(fromBot, 1800, 120).layout, "row"); // a ticker's strip
+  assert.equal(fitLayout({ layout: "stage", layoutGiven: true }, 420, 1000).layout, "stage"); // the link's word wins
+  assert.equal(fitLayout({ layout: "column", layoutGiven: false }, 1920, 1080).layout, "column");
+});
+
+test("every pick of the area fits its trainer's card, smaller as there are more", async () => {
+  const { pickSize } = await import("../assets/core.js");
+  const fits = (cards, most, w, h) => {
+    const s = pickSize(cards, most, w, h);
+    const across = Math.floor((w + 8) / (s + 8));
+    return Math.ceil(most / across) * (s + 8) - 8 <= (h - (cards - 1) * 10) / cards - 54;
+  };
+  // under the webcam: 2 or 4 trainers in one column, 6 or 8 in two; without it, 8 in one
+  for (const [cards, most, w, h] of [[2, 24, 528, 581], [4, 12, 528, 581], [3, 8, 232, 581], [4, 6, 232, 581],
+    [8, 6, 528, 920], [2, 0, 528, 581]]) {
+    assert.ok(fits(cards, most, w, h), `${cards} cards, ${most} picks each`);
+  }
+  assert.ok(pickSize(2, 3, 528, 581) > pickSize(2, 24, 528, 581));
+});
