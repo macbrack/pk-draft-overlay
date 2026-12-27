@@ -5,10 +5,10 @@ export const VERSION = 1;
 export const POLL = 10_000; // the bot's feed: the game syncs within about 15 s of a change (poke-drafter overlay-feed.md)
 
 const THEMES = ["bot", "dark", "light", "bare"]; // bot: the trainer's own /boxstyle looks, from the feed
-const LAYOUTS = ["column", "row"];
+const LAYOUTS = ["column", "row", "stage"];
 const HIDEABLE = ["title", "hp", "item", "kos", "level", "status", "uncaught", "count",
   // the draft widget's parts
-  "timer", "next", "latest", "log", "sprites", "times", "numbers", "mine", "families", "taken", "names"];
+  "timer", "next", "latest", "log", "sprites", "times", "numbers", "mine", "families", "taken", "names", "cam"];
 
 // Options come from the link's `?` part (what a streamer edits) and its `#` part (where the bot puts the key and
 // address); either may hold them, the `?` part winning. The key and address are only ever read from the `#` part,
@@ -64,7 +64,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const FRAMES = ["prism"];
 
 // The draft widget's parts a trainer can hide in the bot, named as the link's `hide=` names them.
-export const DRAFT_PARTS = ["timer", "next", "latest", "log", "sprites", "times", "numbers", "mine", "families", "taken", "names"];
+export const DRAFT_PARTS = ["timer", "next", "latest", "log", "sprites", "times", "numbers", "mine", "families", "taken", "names", "cam"];
 
 // What a widget shows (the feed's `show`, the trainer's overlay options in the bot, poke-drafter overlay-feed.md):
 // every part shown, on a panel, where a bot sends none or leaves one out, so an older bot draws as it always did.
@@ -248,7 +248,7 @@ export function latest(draft) {
 
 // ---------- the area's families (the feed's `draft.families`, as the board shows them) ----------
 
-export const FAMILY_COLS = { column: 6, row: 12 }; // families a row unless the link sets `cols`
+export const FAMILY_COLS = { column: 6, row: 12, stage: 9 }; // families a row unless the link sets `cols`
 export const FAMILY_ROWS = 4; // rows a page in the panel unless the link sets `rows`; the ticker has one
 export const FAMILY_TURN = 8_000; // how long each page of a big area stays on screen
 

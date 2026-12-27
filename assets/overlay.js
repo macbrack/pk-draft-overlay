@@ -5,7 +5,7 @@ import {
   FAMILY_COLS, FAMILY_ROWS, familyPages, latest, looks, moves, pageAt, pickCount,
   readOptions, slots, status, visible,
 } from "./core.js";
-import { DEMO, DEMO_BETWEEN, DEMO_BIG } from "./demo.js";
+import { DEMO, DEMO_BETWEEN, DEMO_BIG, DEMO_LATE } from "./demo.js";
 
 const options = readOptions(location.search, location.hash);
 const widget = document.body.dataset.widget;
@@ -281,16 +281,17 @@ function standing(d) {
 function families(d, shape) {
   if (!["picking", "paused", "between"].includes(d.state)) return null;
   const row = shape.layout === "row";
+  const big = shape.layout === "stage";
   const cols = shape.cols || FAMILY_COLS[shape.layout] || FAMILY_COLS.column;
   const rows = row ? 1 : shape.rows || FAMILY_ROWS;
-  const taken = !row && !options.hide.has("taken") && parts.draft.taken;
+  const taken = !row && !big && !options.hide.has("taken") && parts.draft.taken;
   const pages = familyPages(d, taken, cols * rows);
   if (!pages.length) return null;
   const open = d.families.filter((f) => f && !f.by).length;
   const tile = (f) =>
     h("div", { class: `ft${f.by ? " taken" : ""}`, title: f.name }, famPic(f, "ft-art"),
       row ? null : h("span", { class: `ft-name${f.by && f.you ? " you" : ""}` }, f.by || short(f.name)));
-  const box = h("div", { class: `families${row ? " row" : ""}` },
+  const box = h("div", { class: `families${row ? " row" : big ? " big" : ""}` },
     h("div", { class: "fam-head" }, h("b", {}, d.state === "between" ? "Families" : "Up for grabs"),
       h("i", {}, h("span", {}, `${open} left`), h("span", { class: "pg" }))),
     ...pages.map((page) => h("div", { class: "fam-grid", style: { gridTemplateColumns: `repeat(${cols}, ${row ? "34px" : "minmax(0, 1fr)"})` } }, page.map(tile))));
@@ -306,10 +307,66 @@ function turnPage(box) {
   if (pg) pg.textContent = pages.length > 1 ? ` · ${at + 1}/${pages.length}` : "";
 }
 
+// layout=stage: the draft as the whole stream, for a stream of the draft itself. Drawn at 1920x1080 and scaled to the
+// source, whatever its size: whose turn it is and their clock, the families still up for grabs as the main area, a
+// place kept for a webcam, and every trainer with what they've taken in this area.
+const STAGE = { w: 1920, h: 1080 };
+function fit() {
+  const s = Math.min(innerWidth / STAGE.w, innerHeight / STAGE.h);
+  page.style.setProperty("--fit", String(s > 0 ? s : 1));
+}
+addEventListener("resize", fit);
+
+function stageHero(d) {
+  if (d.state !== "picking") {
+    const s = standing(d);
+    return h("div", { class: "hero idle" }, s ? [...s.childNodes] : null);
+  }
+  const last = latest(d);
+  return h("div", { class: `hero${d.you ? " you" : ""}` },
+    h("div", { class: "hero-who" },
+      h("div", { class: "label" }, h("span", { class: "dot" }), d.you ? "You're up" : "On the clock"),
+      h("div", { class: "hero-name" }, d.up || ""),
+      Array.isArray(d.next) && d.next.length
+        ? h("div", { class: "next" }, "Up next  ", d.next.flatMap((p, i) => [i ? "  ·  " : "", h("b", { class: p.you ? "you" : "" }, p.name)]))
+        : null),
+    d.timer ? timerBox(d.timer) : null,
+    last ? h("div", { class: "hero-last" }, "Last pick  ", famPic(last.family, "hero-art"),
+      h("b", { class: last.you ? "you" : "" }, last.trainer || "Nobody"), ` ${last.kind === "pick" ? "picked" : last.kind === "wildcard" ? "took" : "was given"} `,
+      h("b", {}, short(last.family.name))) : null);
+}
+
+function stageTrainers(d) {
+  const list = Array.isArray(d.trainers) ? d.trainers.filter((t) => t && t.name) : [];
+  if (!list.length) return null;
+  const fams = Array.isArray(d.families) ? d.families.filter((f) => f && f.by) : [];
+  return h("div", { class: `trainers n${Math.min(list.length, 8)}` }, list.map((t) => {
+    const here = fams.filter((f) => f.by === t.name);
+    const up = d.state === "picking" && t.name === d.up;
+    const newest = latest(d);
+    return h("div", { class: `trainer-card${up ? " up" : ""}${t.you ? " you" : ""}` },
+      h("div", { class: "tc-head" }, h("b", {}, t.name), h("i", {}, Number.isInteger(t.total) ? `${here.length} here · ${t.total} in all` : `${here.length} here`)),
+      h("div", { class: "tc-picks" }, here.map((f) =>
+        h("span", { class: `tc-pick${newest && newest.trainer === t.name && newest.family?.name === f.name ? " newest" : ""}` }, famPic(f, "tc-art")))));
+  }));
+}
+
+function stage(d, shape) {
+  fit();
+  const grid = families(d, { ...shape, layout: "stage" });
+  return h("div", { class: "stage" },
+    h("div", { class: "stage-top" }, h("b", {}, heading(d)), h("span", {}, pickCount(d))),
+    h("div", { class: "stage-main" }, stageHero(d), grid || h("div", { class: "families empty" })),
+    h("div", { class: "stage-side" },
+      options.hide.has("cam") || !parts.draft.cam ? null : h("div", { class: `cam${options.demo ? " demo" : ""}` }, options.demo ? "Your webcam" : null),
+      stageTrainers(d)));
+}
+
 function draftWidget(feed) {
   const d = feed.draft;
   if (!d || typeof d !== "object") return note("update");
   const shape = draftOptions(options, parts.draft);
+  if (shape.layout === "stage") return stage(d, shape);
   const list = moves(d, shape);
   if (shape.layout === "row") {
     return h("div", { class: "panel draft row" },
@@ -411,7 +468,8 @@ if (!WIDGETS[widget]) {
   root.textContent = "";
 } else if (options.demo) {
   const demo = options.demo === "hidden" ? { ...DEMO, party: null, hidden: DEMO.hiddenReason }
-    : options.demo === "between" ? { ...DEMO, draft: DEMO_BETWEEN } : options.demo === "big" ? { ...DEMO, draft: DEMO_BIG } : DEMO;
+    : options.demo === "between" ? { ...DEMO, draft: DEMO_BETWEEN } : options.demo === "big" ? { ...DEMO, draft: DEMO_BIG }
+    : options.demo === "late" ? { ...DEMO, draft: DEMO_LATE } : DEMO;
   draw(demo, options.demo);
 } else if (!options.key || !options.address) {
   show(note("setup"), "setup");

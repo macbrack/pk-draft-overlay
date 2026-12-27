@@ -108,7 +108,7 @@ test("a bot that sends no show draws every part on a panel, as before", () => {
     badges: { count: true, unwon: true }, drafted: { count: true, marks: true, uncaught: true },
     box: { level: true, undrafted: true, slots: true },
     draft: { timer: true, next: true, latest: true, log: true, sprites: true, times: true, numbers: true, mine: true,
-             families: true, taken: true, names: true, layout: null, length: null, rows: null },
+             families: true, taken: true, names: true, cam: true, layout: null, length: null, rows: null },
   });
   assert.deepEqual(visible({ party: "junk", badges: null }), all);
 });
@@ -219,4 +219,16 @@ test("the area's families come in pages, drafted ones last or left out, and a bi
   assert.equal(draftOptions(readOptions("?rows=2", "#k=x"), fromBot).rows, 2);
   assert.equal(draftOptions(readOptions("?rows=99", "#k=x"), seen({ draft: { rows: 40 } }).draft).rows, null);
   assert.deepEqual([...readOptions("?hide=families,taken,names", "").hide], ["families", "taken", "names"]);
+});
+
+test("the full-screen draft comes from the bot or the link, and its webcam spot can be left out", async () => {
+  const { draftOptions, visible: seen, FAMILY_COLS } = await import("../assets/core.js");
+  assert.equal(draftOptions(readOptions("", "#k=x"), seen({ draft: { layout: "stage" } }).draft).layout, "stage");
+  assert.equal(draftOptions(readOptions("?layout=stage", "#k=x"), seen(null).draft).layout, "stage");
+  assert.equal(draftOptions(readOptions("?layout=column", "#k=x"), seen({ draft: { layout: "stage" } }).draft).layout, "column");
+  assert.equal(draftOptions(readOptions("", "#k=x"), seen(null).draft).layout, "column"); // an older bot: as before
+  assert.equal(seen({ draft: { cam: false } }).draft.cam, false);
+  assert.equal(seen(null).draft.cam, true);
+  assert.ok(readOptions("?hide=cam", "").hide.has("cam"));
+  assert.equal(FAMILY_COLS.stage, 9);
 });
