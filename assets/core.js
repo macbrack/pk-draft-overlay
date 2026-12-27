@@ -37,6 +37,7 @@ export function readOptions(search, hash) {
     demo: fromSearch.has("demo") ? fromSearch.get("demo") || "on" : fromHash.has("demo") ? fromHash.get("demo") || "on" : "",
     theme: pick(get("theme"), THEMES),
     layout: pick(get("layout"), LAYOUTS),
+    layoutGiven: LAYOUTS.includes(get("layout")),
     from: slot ?? whole(get("from"), 1, 6) ?? 1,
     to: slot ?? whole(get("to"), 1, 6) ?? 6,
     cols: whole(get("cols"), 1, 30),
@@ -79,7 +80,26 @@ export function visible(show) {
     party: { ...part("party", ["ace", "level", "hp", "status", "item"]), species: party.names === "species" },
     badges: part("badges", ["count", "unwon"]),
     drafted: part("drafted", ["count", "marks", "uncaught"]),
-    draft: part("draft", DRAFT_PARTS),
+    draft: { ...part("draft", DRAFT_PARTS), ...draftShape(s.draft) },
+  };
+}
+
+// The draft widget's layout and log length the trainer chose in the bot (overlay-feed.md, `show.draft`); null where
+// they didn't, or the bot doesn't say.
+function draftShape(given) {
+  const d = given && typeof given === "object" ? given : {};
+  return {
+    layout: LAYOUTS.includes(d.layout) ? d.layout : null,
+    length: Number.isInteger(d.length) && d.length >= 0 && d.length <= LOG_MOST ? d.length : null,
+  };
+}
+
+// The draft widget's layout and log length: the link's when it gives them, else the trainer's from the bot.
+export function draftOptions(options, draft) {
+  return {
+    ...options,
+    layout: options.layoutGiven ? options.layout : draft?.layout || "column",
+    log: options.log ?? draft?.length ?? null,
   };
 }
 

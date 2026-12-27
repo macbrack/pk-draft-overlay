@@ -106,7 +106,8 @@ test("a bot that sends no show draws every part on a panel, as before", () => {
     titles: true, clear: false,
     party: { ace: true, level: true, hp: true, status: true, item: true, species: false },
     badges: { count: true, unwon: true }, drafted: { count: true, marks: true, uncaught: true },
-    draft: { timer: true, next: true, latest: true, log: true, sprites: true, times: true, numbers: true, mine: true },
+    draft: { timer: true, next: true, latest: true, log: true, sprites: true, times: true, numbers: true, mine: true,
+             layout: null, length: null },
   });
   assert.deepEqual(visible({ party: "junk", badges: null }), all);
 });
@@ -179,4 +180,17 @@ test("the heading and pick count follow where the draft stands", () => {
   assert.equal(heading({ state: "done", area: null }), "Draft complete");
   assert.equal(heading({ state: "ended" }), "Draft ended");
   assert.equal(pickCount({ state: "picking", picks: null }), "");
+});
+
+test("the draft widget's layout and log length come from the link, else the trainer's bot options", async () => {
+  const { draftOptions, visible: seen } = await import("../assets/core.js");
+  const fromBot = seen({ draft: { layout: "row", length: 10 } }).draft;
+  assert.equal(fromBot.layout, "row");
+  assert.equal(fromBot.length, 10);
+  assert.deepEqual([seen({ draft: { layout: "grid", length: 99 } }).draft.layout, seen({}).draft.length], [null, null]);
+  const plain = readOptions("", "#k=x");
+  assert.deepEqual([draftOptions(plain, fromBot).layout, draftOptions(plain, fromBot).log], ["row", 10]);
+  const link = readOptions("?layout=column&log=3", "#k=x");
+  assert.deepEqual([draftOptions(link, fromBot).layout, draftOptions(link, fromBot).log], ["column", 3]);
+  assert.deepEqual([draftOptions(plain, seen(null).draft).layout, draftOptions(plain, seen(null).draft).log], ["column", null]);
 });
