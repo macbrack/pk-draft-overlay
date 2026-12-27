@@ -16,7 +16,7 @@ test("every script, stylesheet, import and font of ours gets the publish's versi
 
 test("the published copy of the real pages leaves no unstamped reference", () => {
   const site = mkdtempSync(join(tmpdir(), "site-"));
-  for (const f of ["index.html", "party.html", "badges.html", "drafted.html", "draft.html"]) cpSync(f, join(site, f));
+  for (const f of ["index.html", "party.html", "badges.html", "drafted.html", "draft.html", "box.html"]) cpSync(f, join(site, f));
   cpSync("assets", join(site, "assets"), { recursive: true });
   execFileSync("node", ["tools/stamp.mjs", site, "v1"]);
   for (const f of ["party.html", "draft.html", "index.html", "assets/overlay.js", "assets/overlay.css"]) {

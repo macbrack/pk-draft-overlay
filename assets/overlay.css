@@ -360,6 +360,7 @@ body {
 .hide-kos .kos,
 .no-kos .kos,
 .hide-level .level,
+.hide-level .cell .lv,
 .hide-status .pill {
   display: none;
 }
@@ -804,4 +805,47 @@ span.badge-art.none {
 :root[data-theme="bare"] .chip,
 :root[data-theme="bare"] .timer {
   background: rgba(0, 0, 0, 0.35);
+}
+
+/* The box widget: one PC box, its slots in the game's grid. */
+.box {
+  display: grid;
+  gap: 4px;
+}
+
+.cell {
+  position: relative;
+  width: var(--fam);
+  height: var(--fam);
+  border-radius: 8px;
+  background: var(--tile);
+}
+
+.cell.empty {
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: none;
+}
+
+.cell.not .fam-art {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.cell .star {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+}
+
+.cell .lv {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ink);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }

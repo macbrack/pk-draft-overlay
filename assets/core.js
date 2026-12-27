@@ -80,6 +80,7 @@ export function visible(show) {
     party: { ...part("party", ["ace", "level", "hp", "status", "item"]), species: party.names === "species" },
     badges: part("badges", ["count", "unwon"]),
     drafted: part("drafted", ["count", "marks", "uncaught"]),
+    box: part("box", ["level", "undrafted", "slots"]),
     draft: { ...part("draft", DRAFT_PARTS), ...draftShape(s.draft) },
   };
 }
@@ -196,6 +197,20 @@ export function after(code, failures) {
   return { wait: Math.min(POLL * 2 ** Math.min(failures, 3), 60_000), note: failures >= 3 ? "offline" : null };
 }
 
+// The box widget asks more often, so a box the streamer turns to in Discord is on screen within seconds. Its feed is
+// the same as every widget's, and the bot allows each key 120 a minute.
+export const BOX_POLL = 3_000;
+
+// The slots of the box on stream (the feed's `box`): each slot in order with its Pokemon or null for an empty one, or
+// only the Pokemon, packed, when the trainer hides empty slots. A slot past the box's size is left out.
+export function boxSlots(box, withEmpty) {
+  if (!box || !Array.isArray(box.mons)) return [];
+  const size = Number.isInteger(box.size) && box.size > 0 ? Math.min(box.size, 120) : 30;
+  const at = new Map(box.mons.filter((m) => Number.isInteger(m.slot) && m.slot >= 0 && m.slot < size).map((m) => [m.slot, m]));
+  if (!withEmpty) return [...at.keys()].sort((a, b) => a - b).map((slot) => at.get(slot));
+  return Array.from({ length: size }, (_, slot) => at.get(slot) || null);
+}
+
 // What the page says when it has nothing to draw, by the note above or the link itself.
 export const NOTES = {
   setup: ["Link needed", "Run /streamoverlay in your draft's Discord and paste the link it gives you here."],
@@ -203,6 +218,7 @@ export const NOTES = {
   stopped: ["Draft not running", "The draft this link belongs to isn't running right now."],
   offline: ["Can't reach the bot", "Trying again shortly."],
   waiting: ["Waiting for your game", "Your party shows here once your game syncs with the draft bot."],
+  boxes: ["Waiting for your game", "Your PC boxes show here once your game syncs with the draft bot."],
   update: ["Bot update needed", "The draft bot doesn't send the draft yet. It will after its next update."],
 };
 

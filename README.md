@@ -19,6 +19,7 @@ HP and status need connector 1.30 or later; with an older one the party shows wi
 | `party.html` | Your party: nickname, level, HP, status, held item, knockouts; shiny marked. Hidden while a tournament you're in keeps teams hidden. |
 | `badges.html` | Every badge of the game, the ones you've won in colour. |
 | `drafted.html` | The families you drafted, in your `/boxstyle` sort, marked once your game holds one. |
+| `box.html` | One of your PC boxes as your game last synced it: the one you turn to with **Box on stream** under `/streamoverlay` (it follows within seconds), or each box in turn. Needs connector 1.31 for your boxes' names and slots; with an older one your Pokemon are laid out thirty to a box. |
 | `draft.html` | The draft live, so you needn't share your Discord: whose turn it is with their timer, who's next, the latest pick and a log of the newest picks, passes, wildcards and trades. |
 
 What they show and their look are set in the bot with **Overlay options** under `/streamoverlay`: the look (your
