@@ -3,13 +3,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { draftOptions, fitLayout, NOTES, after, readOptions, visible } from "../assets/core.js";
+import { draftOptions, FAMILY_COLS, FAMILY_ROWS, fitLayout, LOG_SHOWN, NOTES, after, readOptions, visible } from "../assets/core.js";
 
 const PAGES = ["party", "badges", "drafted", "draft", "box"];
 const THEMES = ["bot", "dark", "light", "bare"];
 const LAYOUTS = ["column", "row", "stage"];
 const HIDE = ["title", "hp", "item", "kos", "level", "status", "uncaught", "count", "timer", "next", "latest", "log",
   "sprites", "times", "numbers", "mine", "families", "taken", "names", "cam"];
+// the variables the guide (index.html) and README tell streamers to set in OBS's Custom CSS
+const CSS_VARS = ["--bg", "--ink", "--soft", "--radius", "--sprite", "--badge", "--fam", "--mon-width", "--hp-high",
+  "--hp-mid", "--hp-low", "--shiny", "--font", "--title", "--count", "--tile", "--line"];
 
 test("every published widget page is still here, as its widget", () => {
   for (const page of PAGES) {
@@ -53,4 +56,16 @@ test("only New links turns a link off: a replaced key says so and is asked rarel
   assert.equal(after(401, 0).note, "replaced");
   assert.ok(NOTES.replaced);
   assert.ok(after(500, 0).wait < 60_000 && after(404, 0).note === "stopped");
+});
+
+test("what a link draws when nothing sets it stays as it was: the page's own counts", () => {
+  // the bot sends null for these until the trainer chooses, so the page's numbers are the link's defaults
+  assert.deepEqual(FAMILY_COLS, { column: 6, row: 12, stage: 9 });
+  assert.equal(FAMILY_ROWS, 4);
+  assert.deepEqual(LOG_SHOWN, { column: 6, row: 8 });
+});
+
+test("every CSS variable streamers were told to set still styles the widgets", () => {
+  const css = readFileSync(new URL("../assets/overlay.css", import.meta.url), "utf8");
+  for (const name of CSS_VARS) assert.ok(css.includes(`var(${name}`), name);
 });

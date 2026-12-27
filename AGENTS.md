@@ -31,7 +31,7 @@ never stop reading a key a bot still sends.
    sample sprites from PokeAPI's public sprite repository (`core.js` `demoArt`), never copies them in.
 4. **Never break a published link** (MacLeod, 2026-12-27: "never break old links unless absolutely necessary"). A
    link in OBS keeps working through every update until its trainer presses New links: its page, every option and
-   every value it ever took, its key, and how it draws in the source size it was set up for. Add pages, options and
+   every value it ever took, its key, the CSS variables the guide tells streamers to set, and how it draws in the source size it was set up for. Add pages, options and
    values; never rename or drop one. A change to what a link draws by default goes in the bot, which keeps the old
    default for links handed out before it (poke-drafter `overlay-feed.md`, "Links keep working"); a page reads a
    missing feed key as an older bot sent it. `tests/links.test.js` lists what's been published: add to its lists,
