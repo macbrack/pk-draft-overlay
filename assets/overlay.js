@@ -1,7 +1,8 @@
 // The overlay page: asks the bot for the trainer's feed and draws one widget (the page's `data-widget`). Everything
 // the feed says is set as text, never as markup: trainer names and nicknames are typed by players.
 import {
-  BOX_POLL, DRAFT_PARTS, NOTES, boxSlots, after, ago, artUrl, clock, demoArt, feedUrl, heading, health, latest, looks, moves, pickCount,
+  BOX_POLL, DRAFT_PARTS, NOTES, boxSlots, after, ago, artUrl, clock, demoArt, draftOptions, feedUrl, heading, health,
+  latest, looks, moves, pickCount,
   readOptions, slots, status, visible,
 } from "./core.js";
 import { DEMO, DEMO_BETWEEN } from "./demo.js";
@@ -277,16 +278,17 @@ function standing(d) {
 function draftWidget(feed) {
   const d = feed.draft;
   if (!d || typeof d !== "object") return note("update");
-  const list = moves(d, options);
-  if (options.layout === "row") {
+  const shape = draftOptions(options, parts.draft);
+  const list = moves(d, shape);
+  if (shape.layout === "row") {
     return h("div", { class: "panel draft row" },
-      h("div", { class: "where" }, h("b", {}, heading(d)), h("span", {}, pickCount(d))),
+      parts.titles ? h("div", { class: "where" }, h("b", {}, heading(d)), h("span", {}, pickCount(d))) : null,
       d.state === "picking" ? onClock(d) : standing(d),
       h("div", { class: "strip" }, list.map(chip)));
   }
   const last = latest(d);
   return panel(
-    head(heading(d), pickCount(d)),
+    parts.titles ? head(heading(d), pickCount(d)) : null,
     d.state === "picking" ? onClock(d) : standing(d),
     d.state === "picking" && Array.isArray(d.next) && d.next.length
       ? h("div", { class: "next" }, "Up next: ", d.next.flatMap((p, i) => [i ? ", " : "", h("b", { class: p.you ? "you" : "" }, p.name)]))
