@@ -110,11 +110,12 @@ function note(name, detail) {
 
 function mon(m) {
   const show = parts.party;
-  const hp = show.hp ? health(m.hp, m.most) : null;
+  const life = health(m.hp, m.most); // a fainted Pokemon greys whether or not its HP bar shows
+  const hp = show.hp ? life : null;
   const st = show.status ? status(m.status) : null;
   return h(
     "div",
-    { class: `mon${hp && hp.zone === "out" ? " fainted" : ""}` },
+    { class: `mon${life && life.zone === "out" ? " fainted" : ""}` },
     picture(m.art, "sprite", m.species),
     h(
       "div",
