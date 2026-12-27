@@ -1,0 +1,147 @@
+@font-face {
+  font-family: "Inter Overlay";
+  src: url("Inter.woff2") format("woff2");
+  font-weight: 100 900;
+}
+
+:root {
+  --ink: #f2f3f5;
+  --soft: #9aa0ab;
+  --line: rgba(255, 255, 255, 0.1);
+  --accent: #e3b341;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0d0f14;
+  color: var(--ink);
+  font: 15px/1.55 "Inter Overlay", system-ui, sans-serif;
+}
+
+main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+h2 {
+  font-size: 19px;
+  font-weight: 650;
+  margin: 40px 0 12px;
+}
+
+.lead {
+  color: var(--soft);
+  font-size: 17px;
+  margin: 0;
+}
+
+.small {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+a {
+  color: var(--accent);
+}
+
+code,
+pre {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9em;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+pre {
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  color: var(--soft);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.demos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #3d6b4a, #2c5a3e 45%, #6a8f5c);
+}
+
+figure {
+  margin: 0;
+}
+
+iframe {
+  display: block;
+  width: 330px;
+  height: 160px;
+  border: 0;
+  background: transparent;
+}
+
+/* Each frame as big as its widget, as an OBS source would be. */
+iframe.tall {
+  width: 270px;
+  height: 540px;
+}
+
+iframe.badges {
+  width: 400px;
+  height: 140px;
+}
+
+iframe.drafted {
+  width: 340px;
+  height: 230px;
+}
+
+iframe.one {
+  width: 270px;
+  height: 110px;
+}
+
+figcaption {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #fff;
+}
+
+figcaption code {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+iframe.hidden {
+  width: 340px;
+  height: 100px;
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; frame-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Draft overlay for OBS</title>
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<main>
+  <h1>Draft overlay for OBS</h1>
+  <p class="lead">Show your party, badges and drafted families on stream, live from your game, for leagues run with the
+  Pokemon Drafter bot and the Pokemon Draft Connector.</p>
+
+  <h2>Set it up</h2>
+  <ol>
+    <li>In your draft's Discord, run <code>/streamoverlay</code>. The bot answers only you, with a link for each widget.</li>
+    <li>In OBS, add a <b>Browser</b> source for each widget you want and paste its link as the URL. Width 400 and height
+    600 fit the party; the widgets size themselves inside it.</li>
+    <li>Play. The overlay follows your game within about half a minute of each change on the overworld.</li>
+  </ol>
+  <p>Keep the links to yourself: anyone with one sees what that widget shows. <b>New links</b> under the bot's answer
+  replaces them, and the old ones stop at once.</p>
+
+  <h2>Widgets</h2>
+  <div class="demos">
+    <figure><iframe src="party.html?layout=column#demo" title="Party, dark" class="tall"></iframe><figcaption><code>party.html</code></figcaption></figure>
+    <figure><iframe src="badges.html?theme=light#demo" title="Badges, light" class="badges"></iframe><figcaption><code>badges.html</code> with <code>theme=light</code></figcaption></figure>
+    <figure><iframe src="drafted.html#demo" title="Drafted" class="drafted"></iframe><figcaption><code>drafted.html</code></figcaption></figure>
+    <figure><iframe src="party.html?slot=1#demo" title="One Pokemon" class="one"></iframe><figcaption><code>party.html</code> with <code>slot=1</code></figcaption></figure>
+    <figure><iframe src="party.html#demo=hidden" title="Team hidden" class="hidden"></iframe><figcaption>While a tournament keeps teams hidden</figcaption></figure>
+  </div>
+
+  <h2>Options</h2>
+  <p>Add options before the <code>#</code> in your link, after a <code>?</code>, joined with <code>&amp;</code>:
+  <code>party.html?theme=light&amp;layout=row#k=...</code>. Leave the part from <code>#</code> on as the bot gave it.</p>
+  <table>
+    <tr><th>Option</th><th>Widgets</th><th>What it does</th></tr>
+    <tr><td><code>theme=dark</code>, <code>light</code>, <code>bare</code></td><td>all</td><td>Dark panels (the default), light panels, or no panels with outlined text.</td></tr>
+    <tr><td><code>layout=row</code></td><td>party</td><td>The party side by side instead of one under another.</td></tr>
+    <tr><td><code>slot=1</code> to <code>6</code></td><td>party</td><td>One Pokemon of the party, for a source per Pokemon.</td></tr>
+    <tr><td><code>from=1&amp;to=3</code></td><td>party</td><td>Part of the party.</td></tr>
+    <tr><td><code>cols=9</code></td><td>badges, drafted</td><td>How many to a row.</td></tr>
+    <tr><td><code>scale=1.5</code></td><td>all</td><td>Bigger or smaller (0.5 to 4), drawn sharp at that size.</td></tr>
+    <tr><td><code>hide=hp,item</code></td><td>all</td><td>Leave things out: <code>title</code>, <code>count</code>, <code>hp</code>, <code>item</code>, <code>kos</code>, <code>level</code>, <code>status</code>, <code>uncaught</code>.</td></tr>
+  </table>
+  <p>To try a widget before your draft starts, open it with <code>#demo</code> in place of the bot's part:
+  <code>party.html?theme=bare#demo</code>.</p>
+
+  <h2>Styling</h2>
+  <p>OBS's <b>Custom CSS</b> box restyles anything. The colours are variables, for example:</p>
+  <pre>:root { --bg: rgba(40, 10, 60, 0.9); --ink: #fff; --soft: #d9c8f0; --radius: 6px; }</pre>
+  <p>Others: <code>--sprite</code>, <code>--badge</code>, <code>--fam</code> (picture sizes), <code>--mon-width</code>,
+  <code>--hp-high</code>, <code>--hp-mid</code>, <code>--hp-low</code>, <code>--shiny</code>, <code>--font</code>.</p>
+
+  <h2>What it shows</h2>
+  <p>Only what your game sends the draft bot: your party, with nicknames, levels, held items, knockouts, HP and status;
+  your badges; and the families you drafted, marked once your game holds one. While a tournament you're in keeps teams
+  hidden, the party widget says so instead of showing your team.</p>
+  <p class="small">The pictures come from the bot, drawn from your game's own files. Inter is used under the SIL Open
+  Font License (<a href="assets/OFL-Inter.txt">assets/OFL-Inter.txt</a>).</p>
+</main>
+</body>
+</html>

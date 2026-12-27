@@ -1,0 +1,33 @@
+# Draft overlay for OBS
+
+Stream widgets for leagues run with the Pokemon Drafter Discord bot and the
+[Pokemon Draft Connector](https://github.com/macbrack/pk-draft-connector): your party, your badges and the families you
+drafted, live from your game, as OBS Browser Sources.
+
+**Setup, every option and live demos: https://macbrack.github.io/pk-draft-overlay/**
+
+## In short
+
+1. Run `/streamoverlay` in your draft's Discord. The bot answers only you, with a link per widget.
+2. In OBS, add a **Browser** source per widget and paste its link as the URL.
+3. Play. The widgets follow your game within about half a minute of each change on the overworld.
+
+HP and status need connector 1.30 or later; with an older one the party shows without HP bars.
+
+| Widget | Shows |
+|---|---|
+| `party.html` | Your party: nickname, level, HP, status, held item, knockouts; shiny marked. Hidden while a tournament you're in keeps teams hidden. |
+| `badges.html` | Every badge of the game, the ones you've won in colour. |
+| `drafted.html` | The families you drafted, marked once your game holds one. |
+
+Options go after a `?` before the link's `#`: `party.html?theme=light&layout=row#k=...`. `theme` (`dark`, `light`,
+`bare`), `layout=row`, `slot`, `from`/`to`, `cols`, `scale`, `hide`. The guide page lists them all. Try any widget
+with `#demo` in place of the bot's part.
+
+## Privacy
+
+The link's key sits after the `#`, which a browser never sends to GitHub: only the draft bot sees it. It opens nothing
+but what the widgets show, and **New links** under `/streamoverlay` replaces it at once. The pages hold no game art:
+the bot serves the pictures from the game's own files.
+
+Inter is used under the SIL Open Font License (`assets/OFL-Inter.txt`).

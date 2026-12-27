@@ -1,0 +1,36 @@
+# Draft overlay: guide for agents and developers
+
+The one guide for this repo; `CLAUDE.md` only imports it. README says what the widgets do; `index.html` is the guide
+streamers read.
+
+MacLeod owns the project. Their standards are those in macbrack/rejuvenation-plus's AGENTS.md ("How to work here"):
+long-term solutions, reproduce bugs with a failing test, never break what works, docs in the same change, an
+independent check before delivery. Merge your own PR once CI is green and it passed the check.
+
+## How it fits together
+
+Static pages on GitHub Pages (`.github/workflows/pages.yml`, on every push to `master`). Each widget page loads
+`assets/overlay.js`, which asks the draft bot (macbrack/poke-drafter, `drafter/overlay.py`) for the trainer's feed
+every 10 seconds and draws it. **The contract is poke-drafter's `docs/overlay-feed.md`**: change both together, and
+never stop reading a key a bot still sends.
+
+## Layout
+- `party.html`, `badges.html`, `drafted.html`: one widget each (`data-widget`); the same shell otherwise.
+- `assets/core.js`: everything decided without the page (options, slots, HP, status, retry timing); `tests/` checks it.
+- `assets/overlay.js`: the page: fetching and drawing. `assets/demo.js`: the `#demo` feed.
+- `assets/overlay.css`: the widgets' look; colours and sizes are CSS variables streamers override in OBS (README).
+- `index.html`, `assets/guide.css`: the setup guide with live demos.
+
+## Rules
+1. **The key never leaves the `#` part.** Read `k` and `a` only from `location.hash`; send the key only in the POST
+   body; `referrerPolicy: no-referrer`. Never log it.
+2. **Feed text is text.** Nicknames and trainer names are typed by players: build nodes and set text, never
+   `innerHTML` with feed values. Pictures only by the bot's 24-hex ids, from the `https` address the link gave.
+3. **No game art or other assets we can't share in the repo.** The bot serves pictures.
+4. **Never break a published link**: options and file names streamers have in OBS keep working. Add options; don't
+   rename them.
+5. Keep the pages dependency-free (no build step): OBS loads them as they are.
+
+## Commands
+`npm test` (Node 22+, no install). Check the look in a browser against a stand-in bot (Playwright's `page.route` on
+the `a` address) or with `#demo`, in all three themes.

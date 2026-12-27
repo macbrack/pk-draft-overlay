@@ -1,0 +1,200 @@
+// The overlay page: asks the bot for the trainer's feed and draws one widget (the page's `data-widget`). Everything
+// the feed says is set as text, never as markup: trainer names and nicknames are typed by players.
+import { NOTES, after, artUrl, feedUrl, health, readOptions, slots, status } from "./core.js";
+import { DEMO } from "./demo.js";
+
+const options = readOptions(location.search, location.hash);
+const widget = document.body.dataset.widget;
+const root = document.getElementById("overlay");
+
+document.documentElement.dataset.theme = options.theme;
+if (options.scale !== 1) document.documentElement.style.setProperty("--scale", String(options.scale));
+for (const part of options.hide) document.documentElement.classList.add(`hide-${part}`);
+
+function h(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attrs)) {
+    if (value === null || value === undefined || value === false) continue;
+    if (name === "class") node.className = value;
+    else if (name === "style") Object.assign(node.style, value);
+    else node.setAttribute(name, value === true ? "" : String(value));
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+function svg(viewBox, cls, shapes) {
+  const node = document.createElementNS(SVG, "svg");
+  node.setAttribute("viewBox", viewBox);
+  node.setAttribute("class", cls);
+  node.setAttribute("aria-hidden", "true");
+  for (const [tag, attrs] of shapes) {
+    const shape = document.createElementNS(SVG, tag);
+    for (const [name, value] of Object.entries(attrs)) shape.setAttribute(name, value);
+    node.append(shape);
+  }
+  return node;
+}
+
+const star = () =>
+  svg("0 0 24 24", "star", [["path", { d: "M12 1l2.9 7.6L23 9.3l-6.2 5.3L18.8 23 12 18.6 5.2 23l2-8.4L1 9.3l8.1-.7z" }]]);
+const ball = (cls) =>
+  svg("0 0 24 24", cls, [
+    ["circle", { cx: "12", cy: "12", r: "11", class: "ball-bottom" }],
+    ["path", { d: "M1 12a11 11 0 0 1 22 0z", class: "ball-top" }],
+    ["circle", { cx: "12", cy: "12", r: "3.5", class: "ball-bottom" }],
+  ]);
+const lock = () =>
+  svg("0 0 24 24", "lock", [
+    ["rect", { x: "4", y: "10", width: "16", height: "11", rx: "2" }],
+    ["path", { d: "M8 10V7a4 4 0 0 1 8 0v3" }],
+  ]);
+
+// A picture from the bot, or a stand-in where there's none (the demo, or a game without one): a Poke Ball unless
+// the caller gives another.
+function picture(id, cls, alt, stand = () => ball(`${cls} none`)) {
+  const src = options.demo ? "" : artUrl(options.address, id);
+  if (!src) return stand();
+  const img = h("img", { class: `${cls} px`, src, alt: alt || "", decoding: "async" });
+  img.addEventListener("error", () => img.replaceWith(stand()), { once: true });
+  return img;
+}
+
+const head = (title, aside) => h("div", { class: "head" }, h("b", {}, title), aside ? h("i", {}, aside) : null);
+const panel = (...children) => h("div", { class: "panel" }, ...children);
+
+function note(name, detail) {
+  const [title, text] = NOTES[name];
+  return panel(h("div", { class: "note" }, h("b", {}, title), h("span", {}, detail || text)));
+}
+
+function mon(m) {
+  const hp = health(m.hp, m.most);
+  const st = status(m.status);
+  return h(
+    "div",
+    { class: `mon${hp && hp.zone === "out" ? " fainted" : ""}` },
+    picture(m.art, "sprite", m.species),
+    h(
+      "div",
+      { class: "name" },
+      h("span", {}, m.name || m.species || ""),
+      m.shiny ? star() : null,
+      Number.isInteger(m.level) ? h("em", { class: "level" }, `Lv ${m.level}`) : null,
+    ),
+    hp
+      ? h("div", { class: "hp" }, h("div", { class: `bar ${hp.zone}`, style: { width: `${(hp.share * 100).toFixed(1)}%` } }))
+      : h("div", { class: "hp none" }),
+    h(
+      "div",
+      { class: "meta" },
+      st ? h("span", { class: `pill ${st.kind}` }, st.tag) : null,
+      m.item ? h("span", { class: "item" }, m.item) : null,
+      Number.isInteger(m.kos) && m.kos > 0 ? h("span", { class: "kos" }, `${m.kos} KO${m.kos === 1 ? "" : "s"}`) : null,
+    ),
+  );
+}
+
+function party(feed) {
+  if (feed.hidden) {
+    return panel(h("div", { class: "note hidden" }, lock(), h("div", {}, h("b", {}, "Team hidden"), h("span", {}, feed.hidden))));
+  }
+  if (!Array.isArray(feed.party)) return note("waiting");
+  const shown = slots(feed.party, options);
+  const one = options.from === options.to;
+  return panel(
+    one ? null : head("Party", feed.trainer),
+    h("div", { class: `party ${options.layout}` }, shown.map(({ mon: m }) => mon(m))),
+  );
+}
+
+function badges(feed) {
+  const b = feed.badges;
+  if (!b || !Number.isInteger(b.total) || b.total <= 0) {
+    return panel(h("div", { class: "note" }, h("b", {}, "Badges"), h("span", {}, `${feed.game || "This game"} has no badges.`)));
+  }
+  const won = new Set(Array.isArray(b.won) ? b.won : []);
+  const art = Array.isArray(b.art) ? b.art : [];
+  const cols = options.cols || Math.min(b.total, b.total > 9 ? Math.ceil(b.total / 2) : b.total);
+  return panel(
+    head("Badges", `${won.size} / ${b.total}`),
+    h(
+      "div",
+      { class: "badges", style: { gridTemplateColumns: `repeat(${cols}, var(--badge))` } },
+      Array.from({ length: b.total }, (_, i) => h("div", { class: `badge${won.has(i) ? "" : " no"}` }, picture(art[i], "badge-art", `Badge ${i + 1}`, () => h("span", { class: "badge-art none" }, i + 1)))),
+    ),
+  );
+}
+
+function drafted(feed) {
+  const list = Array.isArray(feed.drafted) ? feed.drafted : [];
+  const caught = list.filter((f) => f.caught).length;
+  const grid = { class: "drafted" };
+  if (options.cols) grid.style = { gridTemplateColumns: `repeat(${options.cols}, var(--fam))` };
+  return panel(
+    head("Drafted", `${caught} of ${list.length} caught`),
+    h(
+      "div",
+      grid,
+      list.map((f) => h("div", { class: `fam${f.caught ? "" : " not"}`, title: f.name || "" }, picture(f.art, "fam-art", f.name), f.caught ? ball("caught") : null)),
+    ),
+  );
+}
+
+const WIDGETS = { party, badges, drafted };
+let drawn = "";
+let fed = false; // a feed is on screen: a bot that stops answering for a while leaves it there
+
+function show(node, text) {
+  if (text === drawn) return;
+  drawn = text;
+  root.replaceChildren(node);
+}
+
+function draw(feed, text) {
+  fed = true;
+  show(WIDGETS[widget](feed), text);
+}
+
+let failures = 0;
+async function ask() {
+  let code = 0;
+  try {
+    const answer = await fetch(feedUrl(options.address), {
+      method: "POST",
+      body: options.key,
+      headers: { "Content-Type": "text/plain" },
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+    code = answer.status;
+    if (code === 200) {
+      const text = await answer.text();
+      draw(JSON.parse(text), text);
+    }
+  } catch {
+    code = code === 200 ? 500 : code;
+  }
+  failures = code === 200 ? 0 : failures + 1;
+  const next = after(code, failures);
+  if (next.note && !(fed && next.note === "offline")) {
+    fed = false;
+    show(note(next.note), next.note);
+  }
+  setTimeout(ask, next.wait);
+}
+
+if (!WIDGETS[widget]) {
+  root.textContent = "";
+} else if (options.demo) {
+  draw(options.demo === "hidden" ? { ...DEMO, party: null, hidden: DEMO.hiddenReason } : DEMO, options.demo);
+} else if (!options.key || !options.address) {
+  show(note("setup"), "setup");
+} else {
+  ask();
+}

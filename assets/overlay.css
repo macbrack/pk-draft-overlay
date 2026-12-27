@@ -1,0 +1,415 @@
+/* The overlay's look. OBS draws the page over the stream, so the page itself is transparent and only the panels
+   show. A streamer can restyle any of it with OBS's Custom CSS (README: Styling). */
+@font-face {
+  font-family: "Inter Overlay";
+  src: url("Inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --scale: 1;
+  --font: "Inter Overlay", Inter, "Segoe UI", system-ui, sans-serif;
+  --radius: 14px;
+  --sprite: 56px;
+  --badge: 32px;
+  --fam: 44px;
+  --mon-width: 220px;
+  --hp-high: #34a853;
+  --hp-mid: #e6aa1e;
+  --hp-low: #d64034;
+  --shiny: #e3b341;
+}
+
+:root[data-theme="dark"] {
+  --bg: rgba(17, 19, 25, 0.86);
+  --line: rgba(255, 255, 255, 0.08);
+  --ink: #f2f3f5;
+  --soft: #9aa0ab;
+  --tile: rgba(255, 255, 255, 0.05);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme="light"] {
+  --bg: rgba(255, 255, 255, 0.92);
+  --line: rgba(0, 0, 0, 0.08);
+  --ink: #1b1e24;
+  --soft: #5f6672;
+  --tile: rgba(0, 0, 0, 0.04);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Bare: no panels, white text with a dark edge, for a game capture behind it. */
+:root[data-theme="bare"] {
+  --bg: transparent;
+  --line: rgba(0, 0, 0, 0.45);
+  --ink: #fff;
+  --soft: #e6e8ec;
+  --tile: transparent;
+  --shadow: none;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+#overlay {
+  display: inline-block;
+  padding: 8px;
+  zoom: var(--scale);
+}
+
+.px {
+  image-rendering: pixelated;
+}
+
+.panel {
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+
+:root[data-theme="bare"] .panel {
+  padding: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9);
+}
+
+:root[data-theme="bare"] .sprite,
+:root[data-theme="bare"] .fam-art,
+:root[data-theme="bare"] .badge-art {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.head b {
+  font-weight: 650;
+  font-size: 14px;
+}
+
+.head i {
+  font-style: normal;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hide-title .head {
+  display: none;
+}
+
+.hide-count .head i {
+  display: none;
+}
+
+/* Party */
+.party {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.party.row {
+  flex-direction: row;
+}
+
+.mon {
+  display: grid;
+  grid-template-columns: var(--sprite) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  gap: 2px 10px;
+  align-items: center;
+  width: var(--mon-width);
+  background: var(--tile);
+  border-radius: 10px;
+  padding: 6px 10px 7px 4px;
+}
+
+:root[data-theme="bare"] .mon {
+  padding: 0;
+}
+
+.sprite {
+  width: var(--sprite);
+  height: var(--sprite);
+  grid-row: span 3;
+}
+
+.sprite.none {
+  padding: 12px;
+}
+
+.fainted .sprite {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.name {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.level {
+  flex: none;
+  margin-left: auto;
+  font-style: normal;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.star {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: var(--shiny);
+}
+
+.hp {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+:root[data-theme="bare"] .hp {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+.hp.none {
+  visibility: hidden;
+}
+
+.bar {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.bar.high {
+  background: var(--hp-high);
+}
+
+.bar.mid {
+  background: var(--hp-mid);
+}
+
+.bar.low {
+  background: var(--hp-low);
+}
+
+.meta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 15px;
+  color: var(--soft);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.item {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kos {
+  flex: none;
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.pill {
+  flex: none;
+  border-radius: 6px;
+  padding: 1px 5px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  text-shadow: none;
+  background: #6b7280;
+}
+
+.pill.poison { background: #a040a0; }
+.pill.burn { background: #e87028; }
+.pill.sleep { background: #8c888c; }
+.pill.paralysis { background: #c8a014; }
+.pill.frozen { background: #4a9bd1; }
+.pill.frostbite { background: #4a9bd1; }
+.pill.numb { background: #c8a014; }
+.pill.dizzy { background: #b0558f; }
+.pill.leeched { background: #4e9a3c; }
+
+.hide-hp .hp,
+.hide-item .item,
+.hide-kos .kos,
+.hide-level .level,
+.hide-status .pill {
+  display: none;
+}
+
+/* Badges */
+.badges {
+  display: grid;
+  gap: 4px;
+}
+
+.badge-art {
+  display: block;
+  width: var(--badge);
+  height: var(--badge);
+  object-fit: contain;
+}
+
+span.badge-art.none {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge:not(.no) span.badge-art.none {
+  background: var(--shiny);
+  box-shadow: none;
+  color: #1b1e24;
+  text-shadow: none;
+}
+
+.badge.no .badge-art {
+  filter: grayscale(1) brightness(0.6);
+  opacity: 0.28;
+}
+
+.badge.no span.badge-art.none {
+  filter: none;
+  opacity: 1;
+}
+
+/* Drafted */
+.drafted {
+  display: grid;
+  grid-template-columns: repeat(6, var(--fam));
+  gap: 2px;
+}
+
+.fam {
+  position: relative;
+  width: var(--fam);
+  height: var(--fam);
+}
+
+.fam-art {
+  width: var(--fam);
+  height: var(--fam);
+}
+
+.fam-art.none {
+  padding: 10px;
+}
+
+.fam.not .fam-art {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.hide-uncaught .fam.not {
+  display: none;
+}
+
+.caught {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 11px;
+  height: 11px;
+}
+
+/* A Poke Ball: the caught mark, and the stand-in for a missing picture. */
+.ball-top {
+  fill: #e5484d;
+  stroke: #222;
+  stroke-width: 2;
+}
+
+.ball-bottom {
+  fill: #fff;
+  stroke: #222;
+  stroke-width: 2;
+}
+
+.none .ball-top,
+.none .ball-bottom {
+  opacity: 0.5;
+}
+
+/* Notes: a link to set up, a hidden team. */
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 300px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.note b {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.note.hidden {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.note.hidden b {
+  display: block;
+}
+
+.lock {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}

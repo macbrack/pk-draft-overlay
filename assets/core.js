@@ -1,0 +1,116 @@
+// What the overlay pages decide, kept free of the page so `node --test` checks it: reading a link's options, which
+// Pokemon a source shows, how its HP and status read, and how long to wait before asking the bot again.
+
+export const VERSION = 1;
+export const POLL = 10_000; // the bot's feed: the game syncs within about 15 s of a change (poke-drafter overlay-feed.md)
+
+const THEMES = ["dark", "light", "bare"];
+const LAYOUTS = ["column", "row"];
+const HIDEABLE = ["title", "hp", "item", "kos", "level", "status", "uncaught", "count"];
+
+// Options come from the link's `?` part (what a streamer edits) and its `#` part (where the bot puts the key and
+// address); either may hold them, the `?` part winning. The key and address are only ever read from the `#` part,
+// which a browser never sends to the page's host.
+export function readOptions(search, hash) {
+  const fromHash = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+  const fromSearch = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+  const get = (name) => fromSearch.get(name) ?? fromHash.get(name);
+  const pick = (value, allowed) => (allowed.includes(value) ? value : allowed[0]);
+  const whole = (value, low, high) => {
+    const n = Number.parseInt(value, 10);
+    return Number.isInteger(n) && n >= low && n <= high ? n : null;
+  };
+  const hide = new Set(
+    [fromHash.get("hide"), fromSearch.get("hide")]
+      .filter(Boolean)
+      .flatMap((v) => v.split(","))
+      .map((v) => v.trim().toLowerCase())
+      .filter((v) => HIDEABLE.includes(v)),
+  );
+  const slot = whole(get("slot"), 1, 6);
+  const scale = Number.parseFloat(get("scale"));
+  return {
+    key: fromHash.get("k") || "",
+    address: address(fromHash.get("a")),
+    demo: fromSearch.has("demo") ? fromSearch.get("demo") || "on" : fromHash.has("demo") ? fromHash.get("demo") || "on" : "",
+    theme: pick(get("theme"), THEMES),
+    layout: pick(get("layout"), LAYOUTS),
+    from: slot ?? whole(get("from"), 1, 6) ?? 1,
+    to: slot ?? whole(get("to"), 1, 6) ?? 6,
+    cols: whole(get("cols"), 1, 30),
+    scale: Number.isFinite(scale) && scale >= 0.5 && scale <= 4 ? scale : 1,
+    hide,
+  };
+}
+
+// The bot's address as the link gave it, only an https one (the bot never hands out another), without a
+// trailing slash.
+export function address(value) {
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href.replace(/\/+$/, "") : "";
+  } catch {
+    return "";
+  }
+}
+
+export const feedUrl = (base) => `${base}/v1/overlay`;
+
+// A picture the feed named; ids are the bot's 24 hex digits, anything else draws nothing.
+export const artUrl = (base, id) => (typeof id === "string" && /^[0-9a-f]{24}$/.test(id) ? `${base}/v1/overlay/art/${id}.png` : "");
+
+// The party slots a source shows (`slot`, or `from` to `to`), each with its place in the party.
+export function slots(party, options) {
+  const low = Math.min(options.from, options.to);
+  const high = Math.max(options.from, options.to);
+  return (Array.isArray(party) ? party : [])
+    .map((mon, index) => ({ mon, place: index + 1 }))
+    .filter(({ place }) => place >= low && place <= high);
+}
+
+// HP as a share and a colour, as the games colour it: green over half, yellow over a quarter, red at or below.
+// Nothing when the game didn't say, so an old connector never reads as unhurt.
+export function health(hp, most) {
+  if (!Number.isInteger(hp) || !Number.isInteger(most) || most <= 0 || hp < 0 || hp > most) return null;
+  const share = hp / most;
+  return { share, zone: hp === 0 ? "out" : share > 0.5 ? "high" : share > 0.25 ? "mid" : "low" };
+}
+
+const STATUSES = {
+  POISON: "PSN",
+  BURN: "BRN",
+  SLEEP: "SLP",
+  PARALYSIS: "PAR",
+  FROZEN: "FRZ",
+  FROSTBITE: "FRB",
+  NUMB: "NMB",
+  DIZZY: "DZY",
+  LEECHED: "LCH",
+};
+
+// A status's short tag and its colour class; a status this page doesn't know shows its first three letters.
+export function status(key) {
+  if (typeof key !== "string" || !key) return null;
+  const upper = key.toUpperCase();
+  return { tag: STATUSES[upper] || upper.slice(0, 3), kind: STATUSES[upper] ? upper.toLowerCase() : "other" };
+}
+
+// How long to wait before asking again after an answer (its HTTP status, or 0 for no answer at all), and what the
+// page says meanwhile. `failures` counts the misses in a row, so a bot that's down is asked less and less often.
+export function after(code, failures) {
+  if (code === 200) return { wait: POLL, note: null };
+  if (code === 401) return { wait: 60_000, note: "replaced" };
+  if (code === 404) return { wait: 60_000, note: "stopped" };
+  if (code === 429) return { wait: 30_000, note: null };
+  return { wait: Math.min(POLL * 2 ** Math.min(failures, 3), 60_000), note: failures >= 3 ? "offline" : null };
+}
+
+// What the page says when it has nothing to draw, by the note above or the link itself.
+export const NOTES = {
+  setup: ["Link needed", "Run /streamoverlay in your draft's Discord and paste the link it gives you here."],
+  replaced: ["Link replaced", "This link was replaced, or its draft was deleted. Run /streamoverlay for a new one."],
+  stopped: ["Draft not running", "The draft this link belongs to isn't running right now."],
+  offline: ["Can't reach the bot", "Trying again shortly."],
+  waiting: ["Waiting for your game", "Your party shows here once your game syncs with the draft bot."],
+};
