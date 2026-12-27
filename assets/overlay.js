@@ -43,21 +43,22 @@ function svg(viewBox, cls, shapes) {
 
 const star = () =>
   svg("0 0 24 24", "star", [["path", { d: "M12 1l2.9 7.6L23 9.3l-6.2 5.3L18.8 23 12 18.6 5.2 23l2-8.4L1 9.3l8.1-.7z" }]]);
-const ball = (cls) =>
-  svg("0 0 24 24", cls, [
-    ["circle", { cx: "12", cy: "12", r: "11", class: "ball-bottom" }],
-    ["path", { d: "M1 12a11 11 0 0 1 22 0z", class: "ball-top" }],
-    ["circle", { cx: "12", cy: "12", r: "3.5", class: "ball-bottom" }],
+// The overlay's own marks, drawn here: nothing in this public repo is a game's art (the bot serves that).
+const check = () =>
+  svg("0 0 24 24", "caught", [
+    ["circle", { cx: "12", cy: "12", r: "11", class: "check-disc" }],
+    ["path", { d: "M6.5 12.5l3.5 3.5 7.5-8", class: "check-tick" }],
   ]);
+const blank = (cls) => svg("0 0 24 24", `${cls} none`, [["rect", { x: "3", y: "3", width: "18", height: "18", rx: "6", class: "blank" }]]);
 const lock = () =>
   svg("0 0 24 24", "lock", [
     ["rect", { x: "4", y: "10", width: "16", height: "11", rx: "2" }],
     ["path", { d: "M8 10V7a4 4 0 0 1 8 0v3" }],
   ]);
 
-// A picture from the bot, or a stand-in where there's none (the demo, or a game without one): a Poke Ball unless
-// the caller gives another.
-function picture(id, cls, alt, stand = () => ball(`${cls} none`)) {
+// A picture from the bot, or a stand-in where there's none (the demo, or a game without one): a plain rounded square
+// unless the caller gives another.
+function picture(id, cls, alt, stand = () => blank(cls)) {
   const src = options.demo ? "" : artUrl(options.address, id);
   if (!src) return stand();
   const img = h("img", { class: `${cls} px`, src, alt: alt || "", decoding: "async" });
@@ -171,7 +172,7 @@ function drafted(feed) {
     h(
       "div",
       grid,
-      list.map((f) => h("div", { class: `fam${f.caught ? "" : " not"}`, title: f.name || "" }, picture(f.art, "fam-art", f.name), f.caught ? ball("caught") : null)),
+      list.map((f) => h("div", { class: `fam${f.caught ? "" : " not"}`, title: f.name || "" }, picture(f.art, "fam-art", f.name), f.caught ? check() : null)),
     ),
   );
 }
