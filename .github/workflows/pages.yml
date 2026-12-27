@@ -25,7 +25,9 @@ jobs:
           node-version: 22
       - run: npm test
       - name: Collect the site
-        run: mkdir _site && cp -r index.html party.html badges.html drafted.html assets _site/
+        run: |
+          mkdir _site && cp -r index.html party.html badges.html drafted.html assets _site/
+          node tools/stamp.mjs _site "${GITHUB_SHA::12}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

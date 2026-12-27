@@ -31,6 +31,7 @@ with `#demo` in place of the bot's part.
 
 The link's key sits after the `#`, which a browser never sends to GitHub: only the draft bot sees it. It opens nothing
 but what the widgets show, and **New links** under `/streamoverlay` replaces it at once. The pages hold no game art:
-the bot serves the pictures from the game's own files.
+the bot serves the pictures from the game's own files. The `#demo` feed links sample sprites from PokeAPI's public
+sprite repository instead.
 
 Inter is used under the SIL Open Font License (`assets/OFL-Inter.txt`).

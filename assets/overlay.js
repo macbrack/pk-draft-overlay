@@ -1,6 +1,6 @@
 // The overlay page: asks the bot for the trainer's feed and draws one widget (the page's `data-widget`). Everything
 // the feed says is set as text, never as markup: trainer names and nicknames are typed by players.
-import { NOTES, after, artUrl, feedUrl, health, looks, readOptions, slots, status } from "./core.js";
+import { NOTES, after, artUrl, demoArt, feedUrl, health, looks, readOptions, slots, status } from "./core.js";
 import { DEMO } from "./demo.js";
 
 const options = readOptions(location.search, location.hash);
@@ -56,12 +56,12 @@ const lock = () =>
     ["path", { d: "M8 10V7a4 4 0 0 1 8 0v3" }],
   ]);
 
-// A picture from the bot, or a stand-in where there's none (the demo, or a game without one): a plain rounded square
-// unless the caller gives another.
+// A picture from the bot (the demo's from PokeAPI's sprites), or a stand-in where there's none or it won't load: a
+// plain rounded square unless the caller gives another.
 function picture(id, cls, alt, stand = () => blank(cls)) {
-  const src = options.demo ? "" : artUrl(options.address, id);
+  const src = options.demo ? demoArt(id) : artUrl(options.address, id);
   if (!src) return stand();
-  const img = h("img", { class: `${cls} px`, src, alt: alt || "", decoding: "async" });
+  const img = h("img", { class: `${cls} px`, src, alt: alt || "", decoding: "async", referrerPolicy: "no-referrer" });
   img.addEventListener("error", () => img.replaceWith(stand()), { once: true });
   return img;
 }

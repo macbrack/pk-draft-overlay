@@ -100,6 +100,11 @@ export const feedUrl = (base) => `${base}/v1/overlay`;
 // A picture the feed named; ids are the bot's 24 hex digits, anything else draws nothing.
 export const artUrl = (base, id) => (typeof id === "string" && /^[0-9a-f]{24}$/.test(id) ? `${base}/v1/overlay/art/${id}.png` : "");
 
+// The `#demo` feed's pictures, linked from PokeAPI's public sprite repository so the guide shows what a widget looks
+// like without this repo holding any game art. Only paths under it, never a whole address from anywhere.
+export const DEMO_ART = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/";
+export const demoArt = (path) => (typeof path === "string" && /^[a-z]+(?:\/[a-z0-9-]+)*\.png$/.test(path) ? DEMO_ART + path : "");
+
 // The party slots a source shows (`slot`, or `from` to `to`), each with its place in the party.
 export function slots(party, options) {
   const low = Math.min(options.from, options.to);

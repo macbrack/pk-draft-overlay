@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { address, after, artUrl, health, looks, readOptions, seeThrough, slots, status } from "../assets/core.js";
+import { address, after, artUrl, DEMO_ART, demoArt, health, looks, readOptions, seeThrough, slots, status } from "../assets/core.js";
 
 test("the key and the bot's address come only from the part after #", () => {
   const o = readOptions("?k=leak&a=https://evil.example", "#k=secret&a=https%3A%2F%2Fbot.example%2Fdraft-sync%2F");
@@ -90,4 +90,12 @@ test("the trainer's looks become CSS, and anything malformed is left out", () =>
   assert.equal(looks({ frame: "<b>" }, "https://b").frame, "");
   assert.equal(looks(null, "https://b"), null);
   assert.equal(seeThrough("bad", 0.5), "");
+});
+
+test("demo pictures come only from PokeAPI's sprite repository, by path", () => {
+  assert.equal(demoArt("pokemon/282.png"), "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/282.png");
+  assert.equal(demoArt("badges/1.png"), `${DEMO_ART}badges/1.png`);
+  for (const bad of ["https://evil.example/x.png", "//evil.example/x.png", "../x.png", "pokemon/../../x.png", "pokemon/1.svg", null, 7]) {
+    assert.equal(demoArt(bad), "", String(bad));
+  }
 });

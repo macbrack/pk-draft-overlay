@@ -27,10 +27,17 @@ never stop reading a key a bot still sends.
    body; `referrerPolicy: no-referrer`. Never log it.
 2. **Feed text is text.** Nicknames and trainer names are typed by players: build nodes and set text, never
    `innerHTML` with feed values. Pictures only by the bot's 24-hex ids, from the `https` address the link gave.
-3. **No game art or other assets we can't share in the repo.** The bot serves pictures.
+3. **No game art or other assets we can't share in the repo.** The bot serves a link's pictures; `#demo` links its
+   sample sprites from PokeAPI's public sprite repository (`core.js` `demoArt`), never copies them in.
 4. **Never break a published link**: options and file names streamers have in OBS keep working. Add options; don't
    rename them.
 5. Keep the pages dependency-free (no build step): OBS loads them as they are.
+
+## Publishing
+`pages.yml` publishes a copy of the pages with every script, stylesheet and font address stamped with the commit
+(`tools/stamp.mjs`, `?v=<commit>`). GitHub Pages lets browsers and OBS keep a file 10 minutes, so without it a new
+page could run beside an old cached script. Reference new assets the same way (`src="assets/..."`, `from "./..."`,
+`url("...")`) so the stamp finds them; `tests/stamp.test.js` checks the real pages.
 
 ## Commands
 `npm test` (Node 22+, no install). Check the look in a browser against a stand-in bot (Playwright's `page.route` on
