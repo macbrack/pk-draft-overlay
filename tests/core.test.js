@@ -99,3 +99,62 @@ test("demo pictures come only from PokeAPI's sprite repository, by path", () => 
     assert.equal(demoArt(bad), "", String(bad));
   }
 });
+
+// ---------- the draft widget ----------
+import { LOG_SHOWN, ago, clock, heading, latest, moves, pickCount, span } from "../assets/core.js";
+
+test("the draft widget's options: its parts to hide and how long a log", () => {
+  const o = readOptions("?hide=timer,next,latest,log,sprites,times,numbers,mine&log=12", "#k=x");
+  assert.deepEqual([...o.hide], ["timer", "next", "latest", "log", "sprites", "times", "numbers", "mine"]);
+  assert.equal(o.log, 12);
+  assert.equal(readOptions("?log=31", "").log, null);
+  assert.equal(readOptions("?log=0", "").log, 0);
+});
+
+test("the log lists the moves it knows, newest first, as many as asked", () => {
+  const log = [{ kind: "pick" }, { kind: "future" }, { kind: "pass" }, { kind: "trade" }, { kind: "given" }, { kind: "wildcard" }, { kind: "pick" }, { kind: "pick" }];
+  assert.deepEqual(moves({ log }, { layout: "column", log: null }).map((m) => m.kind), ["pick", "pass", "trade", "given", "wildcard", "pick"]);
+  assert.equal(moves({ log }, { layout: "column", log: 2 }).length, 2);
+  assert.equal(moves({ log }, { layout: "row", log: null }).length, Math.min(LOG_SHOWN.row, 7));
+  assert.deepEqual(moves({}, { layout: "column", log: null }), []);
+});
+
+test("the latest pick skips passes and trades", () => {
+  const fam = { name: "Gible family" };
+  assert.equal(latest({ log: [{ kind: "pass" }, { kind: "trade" }, { kind: "wildcard", family: fam }] }).kind, "wildcard");
+  assert.equal(latest({ log: [{ kind: "pass" }] }), null);
+});
+
+test("times read as a clock and as how long ago", () => {
+  assert.equal(span(65), "1:05");
+  assert.equal(span(8040), "2h 14m");
+  assert.equal(span(90000), "1d 1h");
+  assert.equal(span(-5), "0:00");
+  assert.equal(ago(100, 130), "now");
+  assert.equal(ago(100, 400), "5m");
+  assert.equal(ago(0, 7300), "2h");
+  assert.equal(ago(undefined, 5), "");
+});
+
+test("a running timer counts down by the bot's time; a stopped one says why", () => {
+  assert.deepEqual(clock({ kind: "pool", due: 1000, left: 500, stopped: "" }, 900), { text: "1:40", note: "", low: false, running: true });
+  assert.equal(clock({ kind: "pick", due: 1000, stopped: "" }, 950).low, true);
+  assert.equal(clock({ kind: "speed", due: 1000, stopped: "" }, 980).note, "Auto pick");
+  assert.deepEqual(clock({ kind: "pool", due: null, left: 300, stopped: "paused" }, 0), { text: "5:00", note: "Paused", low: false, running: false });
+  assert.equal(clock({ kind: "pool", due: null, left: 300, stopped: "idle" }, 0), null);
+  assert.equal(clock({ kind: "pool", due: null, left: 60, stopped: "window" }, 0).note, "Outside active hours");
+  assert.equal(clock({ kind: "pool", due: null, left: 300, stopped: "something new" }, 0), null);
+  assert.equal(clock(null, 0), null);
+});
+
+test("the heading and pick count follow where the draft stands", () => {
+  const d = { area: "Split 3", picks: { made: 6, total: 24 } };
+  assert.equal(heading({ ...d, state: "picking" }), "Split 3");
+  assert.equal(pickCount({ ...d, state: "picking" }), "Pick 7 of 24");
+  assert.equal(pickCount({ ...d, state: "paused" }), "6 of 24 picked");
+  assert.equal(heading({ ...d, state: "between" }), "Between areas");
+  assert.equal(pickCount({ ...d, state: "between" }), "");
+  assert.equal(heading({ state: "done", area: null }), "Draft complete");
+  assert.equal(heading({ state: "ended" }), "Draft ended");
+  assert.equal(pickCount({ state: "picking", picks: null }), "");
+});

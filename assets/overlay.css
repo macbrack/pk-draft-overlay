@@ -485,3 +485,305 @@ span.badge-art.none {
   stroke: currentColor;
   stroke-width: 2;
 }
+
+/* ---------- the draft widget ---------- */
+.draft-page .panel {
+  width: var(--draft-width, 340px);
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--tile);
+  margin-bottom: 12px;
+}
+
+.clock .up {
+  flex: 1;
+  min-width: 0;
+}
+
+.clock .label {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.who-up {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--title, var(--ink));
+  overflow-wrap: anywhere;
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--count, var(--hp-high));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--count, var(--hp-high)) 30%, transparent);
+}
+
+.clock.you .label,
+.you {
+  color: var(--count, var(--shiny));
+}
+
+.timer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--well, var(--tile));
+  font-variant-numeric: tabular-nums;
+}
+
+.timer[hidden] {
+  display: none;
+}
+
+.timer b {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.timer small {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.timer.low b {
+  color: var(--hp-low);
+}
+
+.timer.stopped b {
+  color: var(--soft);
+}
+
+.next {
+  font-size: 12px;
+  color: var(--soft);
+  margin: -4px 2px 12px;
+}
+
+.next b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.next b.you {
+  color: var(--count, var(--shiny));
+}
+
+.standing {
+  padding: 4px 2px 12px;
+}
+
+.standing .big {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 2px 0 4px;
+  overflow-wrap: anywhere;
+}
+
+.standing .small {
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.latest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.latest-art {
+  width: var(--sprite);
+  height: var(--sprite);
+}
+
+.latest .t {
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.latest .f {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+}
+
+.move {
+  display: grid;
+  grid-template-columns: 22px 40px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.move .n {
+  color: var(--soft);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.log-art {
+  width: 40px;
+  height: 40px;
+}
+
+.move .what {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.move .p {
+  font-weight: 650;
+}
+
+.move .fam,
+.move .ago {
+  color: var(--soft);
+}
+
+.move .ago {
+  font-size: 11px;
+}
+
+.tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: #fff;
+  background: #966eeb;
+  white-space: nowrap;
+}
+
+.tag.given {
+  background: #4a9bd1;
+}
+
+.tag.trade {
+  background: #4e9a3c;
+}
+
+/* layout=row: a ticker across the stream */
+.panel.draft.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  width: var(--draft-width, auto);
+  max-width: 100vw;
+}
+
+.draft.row .where {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.draft.row .where b {
+  color: var(--title, var(--ink));
+  font-size: 13px;
+}
+
+.draft.row .clock,
+.draft.row .standing {
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.draft.row .who-up {
+  font-size: 17px;
+}
+
+.strip {
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+  flex: 1;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  background: var(--tile);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chip-art {
+  width: 36px;
+  height: 36px;
+}
+
+.chip b {
+  font-weight: 650;
+}
+
+/* What a streamer can leave out (hide=...). */
+.hide-title .draft.row .where,
+.hide-count .draft.row .where span,
+.hide-timer .timer,
+.hide-next .next,
+.hide-latest .latest,
+.hide-log .log,
+.hide-log .strip,
+.hide-sprites .log-art,
+.hide-sprites .chip-art,
+.hide-sprites .latest-art,
+.hide-times .ago,
+.hide-numbers .move .n {
+  display: none;
+}
+
+.hide-sprites .move {
+  grid-template-columns: 22px 1fr auto;
+}
+
+.hide-numbers .move {
+  grid-template-columns: 40px 1fr auto;
+}
+
+.hide-numbers.hide-sprites .move {
+  grid-template-columns: 1fr auto;
+}
+
+.hide-mine .you,
+.hide-mine .clock.you .label {
+  color: inherit;
+}
+
+:root[data-theme="bare"] .clock,
+:root[data-theme="bare"] .chip,
+:root[data-theme="bare"] .timer {
+  background: rgba(0, 0, 0, 0.35);
+}
