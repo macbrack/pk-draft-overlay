@@ -11,7 +11,8 @@ independent check before delivery. Merge your own PR once CI is green and it pas
 
 Static pages on GitHub Pages (`.github/workflows/pages.yml`, on every push to `master`). Each widget page loads
 `assets/overlay.js`, which asks the draft bot (macbrack/poke-drafter, `drafter/overlay.py`) for the trainer's feed
-every 10 seconds and draws it. **The contract is poke-drafter's `docs/overlay-feed.md`**: change both together, and
+every 10 seconds and draws it, in the trainer's `/boxstyle` looks (the feed's `style`) unless the link names a
+theme of the overlay's own. **The contract is poke-drafter's `docs/overlay-feed.md`**: change both together, and
 never stop reading a key a bot still sends.
 
 ## Layout

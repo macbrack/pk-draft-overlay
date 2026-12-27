@@ -20,6 +20,9 @@ HP and status need connector 1.30 or later; with an older one the party shows wi
 | `badges.html` | Every badge of the game, the ones you've won in colour. |
 | `drafted.html` | The families you drafted, marked once your game holds one. |
 
+They're drawn in your `/boxstyle` looks (Colors, your own colours, wallpaper, card frame, name style, knockouts and
+shinies) unless the link names a theme of the overlay's own.
+
 Options go after a `?` before the link's `#`: `party.html?theme=light&layout=row#k=...`. `theme` (`dark`, `light`,
 `bare`), `layout=row`, `slot`, `from`/`to`, `cols`, `scale`, `hide`. The guide page lists them all. Try any widget
 with `#demo` in place of the bot's part.

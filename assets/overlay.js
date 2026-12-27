@@ -1,15 +1,16 @@
 // The overlay page: asks the bot for the trainer's feed and draws one widget (the page's `data-widget`). Everything
 // the feed says is set as text, never as markup: trainer names and nicknames are typed by players.
-import { NOTES, after, artUrl, feedUrl, health, readOptions, slots, status } from "./core.js";
+import { NOTES, after, artUrl, feedUrl, health, looks, readOptions, slots, status } from "./core.js";
 import { DEMO } from "./demo.js";
 
 const options = readOptions(location.search, location.hash);
 const widget = document.body.dataset.widget;
 const root = document.getElementById("overlay");
 
-document.documentElement.dataset.theme = options.theme;
-if (options.scale !== 1) document.documentElement.style.setProperty("--scale", String(options.scale));
-for (const part of options.hide) document.documentElement.classList.add(`hide-${part}`);
+const page = document.documentElement;
+page.dataset.theme = options.theme === "bot" ? "dark" : options.theme;
+for (const part of options.hide) page.classList.add(`hide-${part}`);
+if (options.scale !== 1) page.style.setProperty("--scale", String(options.scale));
 
 function h(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -65,6 +66,36 @@ function picture(id, cls, alt, stand = () => ball(`${cls} none`)) {
 }
 
 const head = (title, aside) => h("div", { class: "head" }, h("b", {}, title), aside ? h("i", {}, aside) : null);
+
+// The trainer's /boxstyle looks (the feed's `style`), unless the link names a theme of the overlay's own: their
+// colours, wallpaper, frame and name style. Knockouts follow their choice in every theme.
+let look = null;
+const SET = ["--bg", "--tile", "--well", "--ink", "--soft", "--title", "--count", "--line", "--wallpaper"];
+function dress(feed) {
+  look = options.theme === "bot" ? looks(feed.style, options.address) : null;
+  for (const name of SET) page.style.removeProperty(name);
+  if (look) {
+    for (const [name, value] of Object.entries(look.vars)) page.style.setProperty(name, value);
+    if (look.wallpaper) page.style.setProperty("--wallpaper", `url("${look.wallpaper}")`);
+  }
+  page.dataset.theme = options.theme === "bot" ? (look && !look.dark ? "light" : "dark") : options.theme;
+  page.dataset.look = look ? "bot" : "";
+  page.classList.toggle("frame-prism", look?.frame === "prism");
+  page.classList.toggle("no-kos", feed.style?.knockouts === false);
+}
+
+// The trainer's name in their name style, with their supporter badge where it shows.
+function trainer(feed) {
+  const name = h("span", { class: "trainer" }, feed.trainer || "");
+  if (look?.name) {
+    name.classList.add("styled");
+    if (look.name.startsWith("linear-gradient")) {
+      name.classList.add("gradient");
+      name.style.backgroundImage = look.name;
+    } else name.style.color = look.name;
+  }
+  return h("span", { class: "who" }, name, look?.badge ? h("span", { class: "supporter" }, "SUPPORTER") : null);
+}
 const panel = (...children) => h("div", { class: "panel" }, ...children);
 
 function note(name, detail) {
@@ -107,7 +138,7 @@ function party(feed) {
   const shown = slots(feed.party, options);
   const one = options.from === options.to;
   return panel(
-    one ? null : head("Party", feed.trainer),
+    one ? null : head("Party", trainer(feed)),
     h("div", { class: `party ${options.layout}` }, shown.map(({ mon: m }) => mon(m))),
   );
 }
@@ -157,6 +188,7 @@ function show(node, text) {
 
 function draw(feed, text) {
   fed = true;
+  dress(feed);
   show(WIDGETS[widget](feed), text);
 }
 

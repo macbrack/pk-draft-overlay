@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { address, after, artUrl, health, readOptions, slots, status } from "../assets/core.js";
+import { address, after, artUrl, health, looks, readOptions, seeThrough, slots, status } from "../assets/core.js";
 
 test("the key and the bot's address come only from the part after #", () => {
   const o = readOptions("?k=leak&a=https://evil.example", "#k=secret&a=https%3A%2F%2Fbot.example%2Fdraft-sync%2F");
@@ -18,11 +18,11 @@ test("only an https address is used", () => {
 
 test("options: defaults, either part, the ? part winning, bad values ignored", () => {
   const plain = readOptions("", "#k=a");
-  assert.deepEqual([plain.theme, plain.layout, plain.from, plain.to, plain.cols, plain.scale], ["dark", "column", 1, 6, null, 1]);
+  assert.deepEqual([plain.theme, plain.layout, plain.from, plain.to, plain.cols, plain.scale], ["bot", "column", 1, 6, null, 1]);
   const both = readOptions("?theme=light&layout=row", "#theme=bare&k=a");
   assert.deepEqual([both.theme, both.layout], ["light", "row"]);
   const bad = readOptions("?theme=neon&slot=9&cols=0&scale=10&hide=hp,nonsense,ITEM", "");
-  assert.deepEqual([bad.theme, bad.from, bad.to, bad.cols, bad.scale], ["dark", 1, 6, null, 1]);
+  assert.deepEqual([bad.theme, bad.from, bad.to, bad.cols, bad.scale], ["bot", 1, 6, null, 1]);
   assert.deepEqual([...bad.hide].sort(), ["hp", "item"]);
 });
 
@@ -70,4 +70,24 @@ test("asking again: every 10 s, slower when refused, backing off while the bot i
   assert.deepEqual([1, 2, 3, 9].map((n) => after(0, n).wait), [20_000, 40_000, 60_000, 60_000]);
   assert.equal(after(500, 2).note, null);
   assert.equal(after(500, 3).note, "offline");
+});
+
+test("the default theme is the trainer's own looks; a link can name one of the overlay's", () => {
+  assert.equal(readOptions("", "#k=a").theme, "bot");
+  assert.equal(readOptions("?theme=light", "").theme, "light");
+});
+
+test("the trainer's looks become CSS, and anything malformed is left out", () => {
+  const l = looks({ theme: "dusk", dark: true, colors: { page: "#1e182a", ink: "#f0eeee", accent: "#fab450", rule: "red;}" },
+    wallpaper: "0123456789abcdef01234567", frame: "prism", name: ["#6ee6b4", "#78aaff", "nope"], badge: true, knockouts: false }, "https://b");
+  assert.equal(l.vars["--bg"], "rgba(30, 24, 42, 0.9)");
+  assert.equal(l.vars["--count"], "#fab450");
+  assert.equal(l.vars["--line"], undefined);
+  assert.equal(l.wallpaper, "https://b/v1/overlay/art/0123456789abcdef01234567.png");
+  assert.deepEqual([l.dark, l.frame, l.badge, l.knockouts], [true, "prism", true, false]);
+  assert.equal(l.name, "linear-gradient(90deg, #6ee6b4, #78aaff)");
+  assert.equal(looks({ name: ["#ff0000"], frame: "<b>", wallpaper: "../x" }, "https://b").name, "#ff0000");
+  assert.equal(looks({ frame: "<b>" }, "https://b").frame, "");
+  assert.equal(looks(null, "https://b"), null);
+  assert.equal(seeThrough("bad", 0.5), "");
 });

@@ -77,10 +77,42 @@ body {
 }
 
 .panel {
+  position: relative;
+  isolation: isolate;
   background: var(--bg);
   border-radius: var(--radius);
   padding: 14px;
   box-shadow: var(--shadow);
+}
+
+/* The trainer's own looks (theme=bot, the default): their wallpaper across the top of each panel, their frame round
+   it, and a well behind each sprite as their boxes draw it. */
+:root[data-look="bot"] .panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--wallpaper, none) center top / 100% auto no-repeat;
+  opacity: 0.9;
+}
+
+.frame-prism .panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, #e85c80, #966eeb, #46bed2);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+:root[data-look="bot"] .sprite {
+  background: var(--well);
+  border-radius: 8px;
 }
 
 :root[data-theme="bare"] .panel {
@@ -103,13 +135,14 @@ body {
 }
 
 .head b {
+  color: var(--title, var(--ink));
   font-weight: 650;
   font-size: 14px;
 }
 
 .head i {
   font-style: normal;
-  color: var(--soft);
+  color: var(--count, var(--soft));
   font-size: 12px;
   font-weight: 600;
 }
@@ -120,6 +153,34 @@ body {
 
 .hide-count .head i {
   display: none;
+}
+
+.who {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* A name style: one colour, or a gradient through the letters. */
+.trainer.styled {
+  font-weight: 700;
+}
+
+.trainer.gradient {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.supporter {
+  border-radius: 5px;
+  padding: 1px 5px;
+  background: #e85c80;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-shadow: none;
 }
 
 /* Party */
@@ -274,6 +335,7 @@ body {
 .hide-hp .hp,
 .hide-item .item,
 .hide-kos .kos,
+.no-kos .kos,
 .hide-level .level,
 .hide-status .pill {
   display: none;
@@ -390,7 +452,7 @@ span.badge-art.none {
 }
 
 .note b {
-  color: var(--ink);
+  color: var(--title, var(--ink));
   font-size: 14px;
   font-weight: 650;
 }

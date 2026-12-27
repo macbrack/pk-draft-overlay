@@ -4,7 +4,7 @@
 export const VERSION = 1;
 export const POLL = 10_000; // the bot's feed: the game syncs within about 15 s of a change (poke-drafter overlay-feed.md)
 
-const THEMES = ["dark", "light", "bare"];
+const THEMES = ["bot", "dark", "light", "bare"]; // bot: the trainer's own /boxstyle looks, from the feed
 const LAYOUTS = ["column", "row"];
 const HIDEABLE = ["title", "hp", "item", "kos", "level", "status", "uncaught", "count"];
 
@@ -53,6 +53,46 @@ export function address(value) {
   } catch {
     return "";
   }
+}
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const FRAMES = ["prism"];
+
+// A colour as CSS with some of the stream showing through, so a panel sits on the game like the overlay's own themes.
+export function seeThrough(hex, alpha) {
+  if (!HEX.test(hex)) return "";
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+// The trainer's looks (the feed's `style`, poke-drafter overlay-feed.md) as what the page sets: CSS variables for
+// their colours, their wallpaper's picture, frame, name colours and badge. Anything malformed is left out, so a
+// page never draws from a value it can't trust.
+export function looks(style, base) {
+  if (!style || typeof style !== "object") return null;
+  const c = style.colors && typeof style.colors === "object" ? style.colors : {};
+  const vars = {};
+  const put = (name, value) => {
+    if (HEX.test(value)) vars[name] = value;
+  };
+  if (HEX.test(c.page)) vars["--bg"] = seeThrough(c.page, 0.9);
+  put("--tile", c.tile);
+  put("--well", c.well);
+  put("--ink", c.ink);
+  put("--soft", c.soft);
+  put("--title", c.title);
+  put("--count", c.accent);
+  put("--line", c.rule);
+  const stops = Array.isArray(style.name) ? style.name.filter((v) => HEX.test(v)).slice(0, 4) : [];
+  return {
+    dark: style.dark === true,
+    vars,
+    wallpaper: artUrl(base, style.wallpaper),
+    frame: FRAMES.includes(style.frame) ? style.frame : "",
+    name: stops.length > 1 ? `linear-gradient(90deg, ${stops.join(", ")})` : stops[0] || "",
+    badge: style.badge === true,
+    knockouts: style.knockouts !== false,
+  };
 }
 
 export const feedUrl = (base) => `${base}/v1/overlay`;

@@ -37,7 +37,7 @@
   <code>party.html?theme=light&amp;layout=row#k=...</code>. Leave the part from <code>#</code> on as the bot gave it.</p>
   <table>
     <tr><th>Option</th><th>Widgets</th><th>What it does</th></tr>
-    <tr><td><code>theme=dark</code>, <code>light</code>, <code>bare</code></td><td>all</td><td>Dark panels (the default), light panels, or no panels with outlined text.</td></tr>
+    <tr><td><code>theme=dark</code>, <code>light</code>, <code>bare</code></td><td>all</td><td>The overlay's own dark panels, light panels, or no panels with outlined text, in place of your bot looks (below).</td></tr>
     <tr><td><code>layout=row</code></td><td>party</td><td>The party side by side instead of one under another.</td></tr>
     <tr><td><code>slot=1</code> to <code>6</code></td><td>party</td><td>One Pokemon of the party, for a source per Pokemon.</td></tr>
     <tr><td><code>from=1&amp;to=3</code></td><td>party</td><td>Part of the party.</td></tr>
@@ -48,11 +48,19 @@
   <p>To try a widget before your draft starts, open it with <code>#demo</code> in place of the bot's part:
   <code>party.html?theme=bare#demo</code>.</p>
 
+  <h2>Your bot looks</h2>
+  <p>Without a <code>theme</code> option, the widgets are drawn in the looks you chose for your boxes with
+  <code>/boxstyle</code>: your Colors (every theme, or your own page and accent colours), wallpaper, card frame and name
+  style, and they change when you change them. Knockout counts show when you show them in your boxes, and shinies in
+  their shiny colours when you do.</p>
+
   <h2>Styling</h2>
   <p>OBS's <b>Custom CSS</b> box restyles anything. The colours are variables, for example:</p>
   <pre>:root { --bg: rgba(40, 10, 60, 0.9); --ink: #fff; --soft: #d9c8f0; --radius: 6px; }</pre>
   <p>Others: <code>--sprite</code>, <code>--badge</code>, <code>--fam</code> (picture sizes), <code>--mon-width</code>,
-  <code>--hp-high</code>, <code>--hp-mid</code>, <code>--hp-low</code>, <code>--shiny</code>, <code>--font</code>.</p>
+  <code>--hp-high</code>, <code>--hp-mid</code>, <code>--hp-low</code>, <code>--shiny</code>, <code>--font</code>,
+  <code>--title</code>, <code>--count</code>, <code>--tile</code>, <code>--line</code>. Your own CSS wins over your bot
+  looks only with <code>!important</code>, or pick <code>theme=dark</code> or <code>light</code> first.</p>
 
   <h2>What it shows</h2>
   <p>Only what your game sends the draft bot: your party, with nicknames, levels, held items, knockouts, HP and status;
