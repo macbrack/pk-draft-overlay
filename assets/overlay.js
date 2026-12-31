@@ -197,6 +197,14 @@ function drafted(feed) {
 
 // The draft as its board shows everyone (the feed's `draft`): whose turn it is and their clock, who's next, the latest
 // pick and a log of the newest moves. The streamer's own moves and turns are marked in their accent.
+// Who is up after the trainer on the clock, in turn order: names joined by arrows so it reads as a sequence.
+function nextOrder(list) {
+  return list.flatMap((p, i) => [
+    i ? h("span", { class: "arrow", "aria-hidden": "true" }, "→") : null,
+    h("b", { class: p.you ? "you" : "" }, p.name),
+  ]);
+}
+
 let skew = 0; // the bot's time less this computer's, so a timer counts down by the bot's clock
 const botNow = () => Date.now() / 1000 + skew;
 
@@ -328,7 +336,7 @@ function stageHero(d) {
       h("div", { class: "label" }, h("span", { class: "dot" }), d.you ? "You're up" : "On the clock"),
       h("div", { class: `hero-name${String(d.up || "").length > 22 ? " longer" : String(d.up || "").length > 14 ? " long" : ""}` }, d.up || ""),
       Array.isArray(d.next) && d.next.length
-        ? h("div", { class: "next" }, "Up next  ", d.next.flatMap((p, i) => [i ? "  ·  " : "", h("b", { class: p.you ? "you" : "" }, p.name)]))
+        ? h("div", { class: "next" }, "Up next  ", nextOrder(d.next))
         : null),
     d.timer ? timerBox(d.timer) : null,
     last ? h("div", { class: "hero-last" }, "Last pick  ", famPic(last.family, "hero-art"),
@@ -388,7 +396,7 @@ function draftWidget(feed) {
     parts.titles ? head(heading(d), pickCount(d)) : null,
     d.state === "picking" ? onClock(d) : standing(d),
     d.state === "picking" && Array.isArray(d.next) && d.next.length
-      ? h("div", { class: "next" }, "Up next: ", d.next.flatMap((p, i) => [i ? ", " : "", h("b", { class: p.you ? "you" : "" }, p.name)]))
+      ? h("div", { class: "next" }, "Up next  ", nextOrder(d.next))
       : null,
     last ? h("div", { class: "latest" }, famPic(last.family, "latest-art"),
       h("div", {}, h("div", { class: "t" }, `${last.trainer || "Nobody"} ${last.kind === "pick" ? "picked" : last.kind === "wildcard" ? "took" : "was given"}`),
