@@ -600,6 +600,11 @@ span.badge-art.none {
   font-weight: 600;
 }
 
+.next .arrow {
+  margin: 0 0.45em;
+  opacity: 0.7;
+}
+
 .next b.you {
   color: var(--count, var(--shiny));
 }
