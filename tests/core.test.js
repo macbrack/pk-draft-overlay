@@ -207,7 +207,7 @@ test("the draft widget's layout and log length come from the link, else the trai
 test("the area's families come in pages, drafted ones last or left out, and a big area turns them", async () => {
   const { familyPages, pageAt, FAMILY_TURN, draftOptions, visible: seen } = await import("../assets/core.js");
   const fam = (name, by = null) => ({ name, art: null, by, you: false });
-  const draft = { families: [fam("A"), fam("B"), fam("C"), fam("D", "Josh"), null, { art: "x" }] };
+  const draft = { families: [fam("A"), fam("B"), fam("C"), fam("D", "Player 2"), null, { art: "x" }] };
   assert.deepEqual(familyPages(draft, true, 2).map((p) => p.map((f) => f.name)), [["A", "B"], ["C", "D"]]);
   assert.deepEqual(familyPages(draft, false, 6).map((p) => p.map((f) => f.name)), [["A", "B", "C"]]);
   assert.deepEqual(familyPages({}, true, 6), []); // an older bot sends none

@@ -40,18 +40,18 @@ export const DEMO_DRAFT = {
   state: "picking",
   area: AREA,
   picks: { made: 6, total: 24 },
-  up: "Duckie",
+  up: "Player 3",
   you: false,
-  next: [{ name: "Tangents", you: false }, { name: "Trainer", you: true }, { name: "Josh", you: false }],
+  next: [{ name: "Player 4", you: false }, { name: "Trainer", you: true }, { name: "Player 2", you: false }],
   timer: { kind: "pool", due: now + 6120, left: 6120, stopped: "" },
   lined_up: null,
   log: [
-    { kind: "pick", no: 6, area: AREA, at: now - 20, trainer: "Josh", you: false, family: fam("Gible", 443) },
+    { kind: "pick", no: 6, area: AREA, at: now - 20, trainer: "Player 2", you: false, family: fam("Gible", 443) },
     { kind: "pick", no: 5, area: AREA, at: now - 140, trainer: "Trainer", you: true, family: fam("Bagon", 371) },
-    { kind: "wildcard", no: null, area: AREA, at: now - 200, trainer: "Tangents", you: false, family: fam("Deino", 633) },
-    { kind: "pick", no: 4, area: AREA, at: now - 320, trainer: "Tangents", you: false, family: fam("Axew", 610) },
-    { kind: "pick", no: 3, area: AREA, at: now - 540, trainer: "Duckie", you: false, family: fam("Dratini", 147) },
-    { kind: "pick", no: 2, area: AREA, at: now - 700, trainer: "Josh", you: false, family: fam("Beldum", 374) },
+    { kind: "wildcard", no: null, area: AREA, at: now - 200, trainer: "Player 4", you: false, family: fam("Deino", 633) },
+    { kind: "pick", no: 4, area: AREA, at: now - 320, trainer: "Player 4", you: false, family: fam("Axew", 610) },
+    { kind: "pick", no: 3, area: AREA, at: now - 540, trainer: "Player 3", you: false, family: fam("Dratini", 147) },
+    { kind: "pick", no: 2, area: AREA, at: now - 700, trainer: "Player 2", you: false, family: fam("Beldum", 374) },
     { kind: "pick", no: 1, area: AREA, at: now - 900, trainer: "Trainer", you: true, family: fam("Larvitar", 246) },
   ],
 };
@@ -62,8 +62,8 @@ const LEFT = [["Riolu", 447], ["Ralts", 280], ["Shinx", 403], ["Litwick", 607], 
 const families = (left) => [...left.map(([name, dex]) => ({ ...fam(name, dex), by: null, you: false })),
   ...DEMO_DRAFT.log.filter((m) => m.kind === "pick").map((m) => ({ ...m.family, by: m.trainer, you: m.you }))];
 DEMO_DRAFT.families = families(LEFT);
-DEMO_DRAFT.trainers = [{ name: "Trainer", you: true, total: 14 }, { name: "Josh", you: false, total: 15 },
-  { name: "Duckie", you: false, total: 14 }, { name: "Tangents", you: false, total: 15 }];
+DEMO_DRAFT.trainers = [{ name: "Trainer", you: true, total: 14 }, { name: "Player 2", you: false, total: 15 },
+  { name: "Player 3", you: false, total: 14 }, { name: "Player 4", you: false, total: 15 }];
 // a big area: more families than a page holds, so the widget turns its pages
 const MORE = [["Chikorita", 152], ["Cyndaquil", 155], ["Totodile", 158], ["Mareep", 179], ["Wooper", 194],
   ["Murkrow", 198], ["Gligar", 207], ["Snubbull", 209], ["Teddiursa", 216], ["Slugma", 218], ["Swinub", 220],
@@ -74,16 +74,16 @@ const MORE = [["Chikorita", 152], ["Cyndaquil", 155], ["Totodile", 158], ["Maree
   ["Anorith", 347], ["Feebas", 349], ["Shuppet", 353], ["Duskull", 355], ["Spheal", 363], ["Clamperl", 366],
   ["Starly", 396]];
 export const DEMO_BIG = { ...DEMO_DRAFT, picks: { made: 6, total: 48 }, families: families([...LEFT, ...MORE]),
-  trainers: [...DEMO_DRAFT.trainers, { name: "Aby", you: false, total: 13 }, { name: "Corey", you: false, total: 14 }] };
+  trainers: [...DEMO_DRAFT.trainers, { name: "Player 5", you: false, total: 13 }, { name: "Player 6", you: false, total: 14 }] };
 // late in the big area: every trainer holds a full row of its families
-const SIX = ["Trainer", "Josh", "Duckie", "Tangents", "Aby", "Corey"];
+const SIX = ["Trainer", "Player 2", "Player 3", "Player 4", "Player 5", "Player 6"];
 export const DEMO_LATE = { ...DEMO_BIG, picks: { made: 42, total: 48 },
   families: DEMO_BIG.families.map((f, i) => (f.by || i >= 36 ? f : { ...f, by: SIX[i % 6], you: i % 6 === 0 }))
     .sort((a, b) => Number(Boolean(a.by)) - Number(Boolean(b.by))),
   trainers: SIX.map((name, i) => ({ name, you: i === 0, total: 20 + i })) };
 export const DEMO_BETWEEN = {
   ...DEMO_DRAFT, state: "between", area: "Split 4", picks: { made: 0, total: 22 }, up: null, next: [], timer: null,
-  lined_up: { areas: ["Split 4"], opener: "Tangents", you: false }, families: families(LEFT).filter((f) => !f.by),
+  lined_up: { areas: ["Split 4"], opener: "Player 4", you: false }, families: families(LEFT).filter((f) => !f.by),
 };
 DEMO.draft = DEMO_DRAFT;
 // a PC box: a few Pokemon in their slots, one of another trainer's families greyed where the trainer greys them
